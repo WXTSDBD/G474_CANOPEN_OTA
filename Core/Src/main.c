@@ -33,6 +33,8 @@
 #include "stm32g4xx_hal_flash.h"
 #include "stm32g4xx_hal_flash_ex.h"
 #include "stm32g4xx_hal_cortex.h"
+#include "stm32g4xx.h"
+#include "board_led.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -73,9 +75,9 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-/* --- Must match bootloader bootloader_ota/boot_meta.h (phase 3 / FLASH_LAYOUT.md) --- */
-#define APP_SLOT_FLASH_BASE      0x08005000U
-#define APP_METADATA_PAGE_START    0x0800FC00U
+/* --- Must match G4_OTA_BOOTLOADER bootloader_ota/boot_layout.h / boot_meta.h --- */
+#define APP_SLOT_FLASH_BASE      0x08010000U /* Slot A link base (G4_OTA_APP.sct) */
+#define APP_METADATA_PAGE_START  0x0800FC00U
 #define APP_META_MAGIC             0xB007A51EU
 #define APP_META_VERSION           1U
 /** Same as bootloader boot_config.h BOOT_UPDATE_FLAG */
@@ -114,16 +116,17 @@ static void app_meta_fill_defaults(app_boot_meta_t *m)
     m->update_flag = 0xFFFFFFFFU;
 }
 
-/** Erase metadata page and program full @a meta (Goal 3/4, must match bootloader boot_meta_t). */
+/** Erase metadata page and program full @a meta (Goal 3/4; same rules as bootloader boot_meta.c). */
 static int app_meta_flash_program_page(const app_boot_meta_t *meta)
 {
     FLASH_EraseInitTypeDef erase_init = {0};
     uint32_t page_error = 0xFFFFFFFFU;
+    uint32_t page_index = (APP_METADATA_PAGE_START - FLASH_BASE) / FLASH_PAGE_SIZE;
 
     HAL_FLASH_Unlock();
     erase_init.TypeErase = FLASH_TYPEERASE_PAGES;
     erase_init.Banks = FLASH_BANK_1;
-    erase_init.Page = APP_METADATA_PAGE_START;
+    erase_init.Page = page_index;
     erase_init.NbPages = 1U;
     if (HAL_FLASHEx_Erase(&erase_init, &page_error) != HAL_OK) {
         HAL_FLASH_Lock();
@@ -132,10 +135,11 @@ static int app_meta_flash_program_page(const app_boot_meta_t *meta)
 
     __HAL_FLASH_CLEAR_FLAG(FLASH_FLAG_BSY | FLASH_FLAG_PROGERR | FLASH_SR_WRPERR | FLASH_FLAG_EOP);
 
-    for (uint32_t off = 0U; off < sizeof(app_boot_meta_t); off += 4U) {
-        uint32_t word = 0U;
-        memcpy(&word, (const uint8_t *)meta + off, sizeof(word));
-        if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, APP_METADATA_PAGE_START + off, word) != HAL_OK) {
+    for (uint32_t off = 0U; off < sizeof(app_boot_meta_t); off += 8U) {
+        uint64_t w = 0U;
+        uint8_t copy_len = (uint8_t)((off + 8U > sizeof(app_boot_meta_t)) ? (sizeof(app_boot_meta_t) - off) : 8U);
+        memcpy(&w, (const uint8_t *)meta + off, copy_len);
+        if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_DOUBLEWORD, APP_METADATA_PAGE_START + off, w) != HAL_OK) {
             HAL_FLASH_Lock();
             return -1;
         }
@@ -148,10 +152,10 @@ static int app_meta_flash_program_page(const app_boot_meta_t *meta)
 static uint32_t app_meta_slot_flash_base(uint8_t slot_id)
 {
     if (slot_id == APP_META_SLOT_A) {
-        return 0x08005000U; /* BOOT_SLOT_A_START */
+        return 0x08010000U; /* BOOT_SLOT_A_START */
     }
     if (slot_id == APP_META_SLOT_B) {
-        return 0x0800A000U; /* BOOT_SLOT_B_START */
+        return 0x08020000U; /* BOOT_SLOT_B_START */
     }
     return 0U;
 }
@@ -271,10 +275,6 @@ static void app_uart_rx_it_start(void)
     }
 }
 
-static uint8_t s_app1_led_idx;
-static uint32_t s_app1_led_next_ms;
-static uint8_t s_app1_led_timers_inited;
-
 /**
  * If we are the pending trial image, promote pending -> active so next OTA targets the other slot.
  */
@@ -378,6 +378,8 @@ int main(void)
   MX_SPI1_Init();
   MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
+  BoardLed_Init();
+  BoardLed_SetMode(BOARD_LED_MODE_APP_RUN);
   dma_print("APP1: ENTER_OTA or #OTA / OTA / U + Enter -> Boot OTA (host tool sends ENTER_OTA)\r\n");
   dma_print("Bootloader Success\r\n");
   uint32_t t0 = HAL_GetTick();
@@ -397,21 +399,7 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  static const GPIO_TypeDef *const k_led_ports[] = { GPIOA, GPIOB, GPIOB, GPIOB };
-    static const uint16_t k_led_pins[] = { GPIO_PIN_15, GPIO_PIN_3, GPIO_PIN_4, GPIO_PIN_5 };
-
-    if (s_app1_led_timers_inited == 0U) {
-      s_app1_led_next_ms = HAL_GetTick();
-      s_app1_led_timers_inited = 1U;
-    }
-    {
-      uint32_t now = HAL_GetTick();
-      if ((int32_t)(now - s_app1_led_next_ms) >= 0) {
-        HAL_GPIO_TogglePin((GPIO_TypeDef *)k_led_ports[s_app1_led_idx], k_led_pins[s_app1_led_idx]);
-        s_app1_led_idx = (uint8_t)((s_app1_led_idx + 1U) & 3U);
-        s_app1_led_next_ms = now + 100U;
-      }
-    }
+    BoardLed_Poll();
     app_uart_drain_ota_from_ring(app_request_bootloader_ota);
     /* USER CODE END WHILE */
 
@@ -469,7 +457,7 @@ void SystemClock_Config(void)
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
-    if (huart->Instance != USART1) {
+    if (huart->Instance != USART3) {
         return;
     }
     app_uart_ring_push_isr(s_uart1_rx_it_byte);
@@ -478,7 +466,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
-    if (huart->Instance != USART1) {
+    if (huart->Instance != USART3) {
         return;
     }
     __HAL_UNLOCK(huart);

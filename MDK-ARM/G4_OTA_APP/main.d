@@ -42,3 +42,4 @@ g4_ota_app\main.o: ../Core/Inc/gpio.h
 g4_ota_app\main.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdio.h
 g4_ota_app\main.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
 g4_ota_app\main.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdarg.h
+g4_ota_app\main.o: ..\board_led\board_led.h
