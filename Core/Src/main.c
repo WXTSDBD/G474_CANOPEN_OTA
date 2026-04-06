@@ -79,7 +79,7 @@ void SystemClock_Config(void);
 #define APP_SLOT_FLASH_BASE      0x08010000U /* Slot A link base (G4_OTA_APP.sct) */
 #define APP_METADATA_PAGE_START  0x0800FC00U
 #define APP_META_MAGIC             0xB007A51EU
-#define APP_META_VERSION           1U
+#define APP_META_VERSION           2U
 /** Same as bootloader boot_config.h BOOT_UPDATE_FLAG */
 #define APP_BOOT_UPDATE_FLAG       (0xAA55AAAAU)
 #define APP_META_SLOT_A            (0U)
@@ -97,9 +97,17 @@ typedef struct __attribute__((packed)) {
     uint8_t health_ok;
     uint32_t upgrade_state;
     uint8_t ota_target_slot;
-    uint8_t reserved[0xFCU - 16U - 1U];
+    uint32_t ext_staged_len;          /**< Full .ota length on external SPI; 0 if none. */
+    uint8_t ext_staged_slot;          /**< External SPI slot for pending install. */
+    uint8_t ext_ota_staging_cursor;   /**< Next external SPI slot for paged UART (round-robin). */
+    uint8_t ext_ota_pad[3];
+    uint32_t ext_slot_image_len[3];   /**< Last successful paged .ota length per external SPI slot. */
+    uint8_t reserved[214];
     uint32_t update_flag;
 } app_boot_meta_t;
+
+typedef char app_meta_size_chk[(sizeof(app_boot_meta_t) == 256U) ? 1 : -1];
+typedef char app_meta_off_chk[(offsetof(app_boot_meta_t, update_flag) == 0xFCU) ? 1 : -1];
 
 static void app_meta_fill_defaults(app_boot_meta_t *m)
 {
@@ -112,6 +120,15 @@ static void app_meta_fill_defaults(app_boot_meta_t *m)
     m->health_ok = 0U;
     m->upgrade_state = 0U;
     m->ota_target_slot = APP_OTA_TARGET_USE_INACTIVE;
+    m->ext_staged_len = 0U;
+    m->ext_staged_slot = 0U;
+    m->ext_ota_staging_cursor = 0U;
+    m->ext_ota_pad[0] = 0U;
+    m->ext_ota_pad[1] = 0U;
+    m->ext_ota_pad[2] = 0U;
+    m->ext_slot_image_len[0] = 0U;
+    m->ext_slot_image_len[1] = 0U;
+    m->ext_slot_image_len[2] = 0U;
     memset(m->reserved, 0, sizeof(m->reserved));
     m->update_flag = 0xFFFFFFFFU;
 }
