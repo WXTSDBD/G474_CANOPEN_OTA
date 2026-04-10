@@ -35,6 +35,7 @@
 #include "stm32g4xx_hal_cortex.h"
 #include "stm32g4xx.h"
 #include "board_led.h"
+#include "product_config.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -397,6 +398,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   BoardLed_Init();
   BoardLed_SetMode(BOARD_LED_MODE_APP_RUN);
+  dma_print("[app] %s\r\n", PRODUCT_APP_VERSION_STRING);
   dma_print("APP1: ENTER_OTA or #OTA / OTA / U + Enter -> Boot OTA (host tool sends ENTER_OTA)\r\n");
   dma_print("Bootloader Success\r\n");
   uint32_t t0 = HAL_GetTick();
