@@ -5,7 +5,7 @@
 #ifndef PRODUCT_CONFIG_H
 #define PRODUCT_CONFIG_H
 
-#define PRODUCT_CODE "GEN"
+#define PRODUCT_CODE "APP"
 
 #define PRODUCT_APP_VER_MAJOR 0
 #define PRODUCT_APP_VER_MINOR 0
@@ -15,7 +15,7 @@
 #define PRODUCT_APP_PR_TAG "B"
 
 /** Pre-release iteration; 0 with PRODUCT_APP_PR_TAG "" for release. */
-#define PRODUCT_APP_PR_NUM 1
+#define PRODUCT_APP_PR_NUM 10
 
 #define PRODUCT_STRINGIFY_(x) #x
 #define PRODUCT_STRINGIFY(x)  PRODUCT_STRINGIFY_(x)

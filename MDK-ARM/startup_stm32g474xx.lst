@@ -820,11 +820,11 @@ ARM Macro Assembler    Page 13
               00000000 
 Command Line: --debug --xref --diag_suppress=9931 --cpu=Cortex-M4.fp --apcs=int
 erwork --depend=g4_ota_app\startup_stm32g474xx.d -og4_ota_app\startup_stm32g474
-xx.o -I.\RTE\_G4_OTA_APP -ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include
- -ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx
-\Include --predefine="__UVISION_VERSION SETA 524" --predefine="_RTE_ SETA 1" --
-predefine="STM32G474xx SETA 1" --list=startup_stm32g474xx.lst startup_stm32g474
-xx.s
+xx.o -I../Core/Inc -I.\RTE\_G4_OTA_APP -ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSI
+S\Core\Include -ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Devic
+e\ST\STM32G4xx\Include --predefine="__UVISION_VERSION SETA 524" --predefine="_R
+TE_ SETA 1" --predefine="STM32G474xx SETA 1" --list=startup_stm32g474xx.lst sta
+rtup_stm32g474xx.s
 
 
 
