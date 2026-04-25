@@ -19,6 +19,16 @@ void app_uart_trigger_init(UART_HandleTypeDef *huart);
 void app_uart_trigger_rx_it_start(void);
 void app_uart_trigger_poll(void (*request_ota)(void));
 
+/* Raw byte stream API for dispatcher (mutual exclusion). */
+uint8_t app_uart_trigger_pop_byte(uint8_t *b);
+
+/* OTA paged session helpers: pause RX IT + flush ring/line buffer, then resume later. */
+void app_uart_trigger_pause_and_flush(void);
+void app_uart_trigger_resume_rx_it(void);
+
+/* Diagnostics: count bytes dropped due to ring overflow. */
+uint32_t app_uart_trigger_drop_count_take(void);
+
 #ifdef __cplusplus
 }
 #endif

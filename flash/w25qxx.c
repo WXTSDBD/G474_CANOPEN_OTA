@@ -3,7 +3,6 @@
  */
 #include "w25qxx.h"
 #include <string.h>
-
 W25QXX_Handle hflash;
 
 /* 绑定全局 hflash 的 SPI/CS 并完成初始化 */
@@ -91,6 +90,8 @@ void W25QXX_Wait_Busy(W25QXX_Handle *hflash)
     uint32_t tick_start = HAL_GetTick();
     while ((W25QXX_ReadSR(hflash) & 0x01) == 0x01) {
         if ((HAL_GetTick() - tick_start) > 500) {
+            /* Diagnostic only: if this happens during OTA, flash may be stuck busy or SPI unstable. */
+            uint8_t sr = W25QXX_ReadSR(hflash);
             break;
         }
     }
@@ -250,6 +251,16 @@ void W25QXX_Write(W25QXX_Handle *hflash, uint8_t *pBuffer, uint32_t WriteAddr, u
             }
         }
     }
+}
+
+/* Fast path: write to an erased region (all 0xFF). */
+void W25QXX_Write_Erased(W25QXX_Handle *hflash, uint8_t *pBuffer, uint32_t WriteAddr, uint16_t NumByteToWrite)
+{
+    if (hflash == NULL || pBuffer == NULL || NumByteToWrite == 0U) {
+        return;
+    }
+    /* Caller must ensure destination bytes are 0xFF (erased) — typical for OTA staging after sector erase. */
+    W25QXX_Write_NoCheck(hflash, pBuffer, WriteAddr, NumByteToWrite);
 }
 
 void W25QXX_PowerDown(W25QXX_Handle *hflash)

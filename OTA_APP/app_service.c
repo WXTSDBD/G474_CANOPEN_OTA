@@ -3,10 +3,16 @@
 #include "uart_log.h"
 #include "app_meta.h"
 #include "app_uart_trigger.h"
+#include "app_uart_dispatch_service.h"
 #include "board_led.h"
 #include "product_config.h"
+#include "w25qxx.h"
 #include "cmsis_os.h"
 #include "stm32g4xx.h"
+
+static UART_HandleTypeDef *s_app_ota_uart = NULL;
+
+/* Mutual exclusion mode: CLI and OTA are dispatched from a single RX ring consumer. */
 
 /**
  * HAL_Init 之后尽早调用：把向量表指到 APP 区（与链接脚本 Slot A 一致），并开总中断。
@@ -31,7 +37,18 @@ void app_service_sysinit_hook(void)
  */
 void app_service_init(UART_HandleTypeDef *huart)
 {
+    s_app_ota_uart = huart;
     uart_log_init(huart);
+
+    {
+        uint8_t rc = W25QXX_Init_Device();
+        if (rc == 0U) {
+            LOGI("[app_ota] w25 init OK id=0x%04X\r\n", (unsigned)hflash.flash_id);
+        } else {
+            LOGI("[app_ota] w25 init FAIL rc=%u\r\n", (unsigned)rc);
+        }
+    }
+
     app_uart_trigger_init(huart);
     BoardLed_Init();
     BoardLed_SetMode(BOARD_LED_MODE_APP_RUN);
@@ -50,6 +67,7 @@ void app_service_init(UART_HandleTypeDef *huart)
     app_meta_promote_pending_if_running();
     app_meta_mark_healthy_goal4();
     app_uart_trigger_rx_it_start();
+    app_uart_dispatch_service_init();
 }
 
 /**
@@ -58,7 +76,7 @@ void app_service_init(UART_HandleTypeDef *huart)
 void app_service_poll(void)
 {
 //    BoardLed_Poll();  // 需要板载运行灯闪烁时取消注释
-    app_uart_trigger_poll(app_request_bootloader_ota);
+    app_uart_dispatch_service_poll();
 }
 
 int cnt;  // OTA 任务内分频计数，用于 PC15 调试闪烁

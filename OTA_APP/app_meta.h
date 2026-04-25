@@ -34,4 +34,10 @@ void app_meta_promote_pending_if_running(void);
 void app_meta_commit_defaults_if_invalid(void);
 void app_meta_mark_healthy_goal4(void);
 
+/* Read current ext_ota_staging_cursor (0..2), defaulting to 0 on invalid meta. */
+uint8_t app_meta_ext_pick_staging_slot(void);
+
+/* After APP stages a full .ota into external flash, set bootloader pending-install fields and reset. */
+void app_meta_set_ext_pending_and_reset(uint8_t ext_slot, uint32_t ota_total_len);
+
 #endif /* APP_META_H */

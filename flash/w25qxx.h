@@ -65,6 +65,9 @@ void        W25QXX_Write_Disable(W25QXX_Handle *hflash);
 void        W25QXX_Read(W25QXX_Handle *hflash, uint8_t *pBuffer, uint32_t ReadAddr, uint16_t NumByteToRead);
 void        W25QXX_Write(W25QXX_Handle *hflash, uint8_t *pBuffer, uint32_t WriteAddr, uint16_t NumByteToWrite);
 
+/* Fast path: write to an erased region (all 0xFF). Does not read/merge sectors. */
+void        W25QXX_Write_Erased(W25QXX_Handle *hflash, uint8_t *pBuffer, uint32_t WriteAddr, uint16_t NumByteToWrite);
+
 /* SectorAddr：扇区号（从 0 起），内部换算为字节地址 = SectorAddr * 4096 */
 void        W25QXX_Erase_Sector(W25QXX_Handle *hflash, uint32_t SectorAddr);
 void        W25QXX_Erase_Chip(W25QXX_Handle *hflash);

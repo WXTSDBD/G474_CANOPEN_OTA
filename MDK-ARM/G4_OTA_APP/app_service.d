@@ -42,8 +42,13 @@ g4_ota_app\app_service.o: ../uart_log/uart_log.h
 g4_ota_app\app_service.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdarg.h
 g4_ota_app\app_service.o: ..\OTA_APP\app_meta.h
 g4_ota_app\app_service.o: ..\OTA_APP\app_uart_trigger.h
+g4_ota_app\app_service.o: ..\OTA_APP\app_uart_dispatch_service.h
 g4_ota_app\app_service.o: ../board_led/board_led.h
 g4_ota_app\app_service.o: ../product_config/product_config.h
+g4_ota_app\app_service.o: ../flash/w25qxx.h
+g4_ota_app\app_service.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
+g4_ota_app\app_service.o: ../Core/Inc/spi.h
+g4_ota_app\app_service.o: ../Core/Inc/main.h
 g4_ota_app\app_service.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 g4_ota_app\app_service.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 g4_ota_app\app_service.o: ../Core/Inc/FreeRTOSConfig.h

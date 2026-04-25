@@ -15,6 +15,8 @@ static uint8_t s_app_ota_line_len;              // 当前行已收集长度
 static uint8_t s_app_uart_ring[APP_UART_RING_SIZE];  // ISR→任务环形队列数据区
 static volatile uint16_t s_app_uart_ring_w;     // 环写指针（ISR 写）
 static volatile uint16_t s_app_uart_ring_r;     // 环读指针（任务读）
+static uint8_t s_rx_paused;                    // 1=RX IT paused (paged OTA owns UART)
+static volatile uint32_t s_ring_drop_cnt;       // ring overflow drop counter (bytes)
 
 /**
  * ISR 内调用：写入一字节到环形缓冲；满时丢弃最旧数据，避免阻塞 ISR。
@@ -25,6 +27,7 @@ static void app_uart_ring_push_isr(uint8_t b)
     uint16_t r = s_app_uart_ring_r;  // 快照读指针
     uint16_t next = (uint16_t)((w + 1U) % APP_UART_RING_SIZE);  // 写入后的写位置
     if (next == r) {
+        s_ring_drop_cnt++;
         s_app_uart_ring_r = (uint16_t)((r + 1U) % APP_UART_RING_SIZE);  // 满则丢最旧一字节
     }
     s_app_uart_ring[w] = b;
@@ -47,6 +50,23 @@ static uint8_t app_uart_ring_pop(uint8_t *b)
     s_app_uart_ring_r = (uint16_t)((r + 1U) % APP_UART_RING_SIZE);
     __enable_irq();
     return 1U;
+}
+
+uint8_t app_uart_trigger_pop_byte(uint8_t *b)
+{
+    if (b == NULL) {
+        return 0U;
+    }
+    return app_uart_ring_pop(b);
+}
+
+uint32_t app_uart_trigger_drop_count_take(void)
+{
+    __disable_irq();
+    uint32_t c = s_ring_drop_cnt;
+    s_ring_drop_cnt = 0U;
+    __enable_irq();
+    return c;
 }
 
 /**
@@ -106,9 +126,31 @@ void app_uart_trigger_rx_it_start(void)
     if (s_uart == NULL) {
         return;
     }
+    if (s_rx_paused != 0U) {
+        return;
+    }
     if (HAL_UART_Receive_IT(s_uart, &s_uart_rx_it_byte, 1U) != HAL_OK) {
         Error_Handler();
     }
+}
+
+void app_uart_trigger_pause_and_flush(void)
+{
+    s_rx_paused = 1U;
+    if (s_uart != NULL) {
+        (void)HAL_UART_AbortReceive_IT(s_uart);
+    }
+    __disable_irq();
+    s_app_uart_ring_w = 0U;
+    s_app_uart_ring_r = 0U;
+    s_app_ota_line_len = 0U;
+    __enable_irq();
+}
+
+void app_uart_trigger_resume_rx_it(void)
+{
+    s_rx_paused = 0U;
+    app_uart_trigger_rx_it_start();
 }
 
 /**
@@ -130,6 +172,9 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     if (s_uart_instance == NULL || huart->Instance != s_uart_instance) {
         return;
     }
+    if (s_rx_paused != 0U) {
+        return;
+    }
     app_uart_ring_push_isr(s_uart_rx_it_byte);
     (void)HAL_UART_Receive_IT(huart, &s_uart_rx_it_byte, 1U);
 }
@@ -140,6 +185,9 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
     if (s_uart_instance == NULL || huart->Instance != s_uart_instance) {
+        return;
+    }
+    if (s_rx_paused != 0U) {
         return;
     }
     __HAL_UNLOCK(huart);

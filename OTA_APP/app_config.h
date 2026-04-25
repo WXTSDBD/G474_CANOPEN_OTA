@@ -25,7 +25,8 @@
 
 /** UART OTA command line parser (app_uart_trigger.c) */
 #define APP_OTA_LINE_MAX            48U
-#define APP_UART_RING_SIZE          256U
+/* Must hold at least one paged OTA burst (512B page + 4B CRC + jitter). */
+#define APP_UART_RING_SIZE          2048U
 
 /** app_log_printf() formatting buffer and HAL_UART_Transmit timeout */
 #define APP_LOG_BUFFER_SIZE         128U

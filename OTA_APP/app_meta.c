@@ -105,6 +105,19 @@ static uint32_t app_meta_slot_flash_base(uint8_t slot_id)
     return 0U;
 }
 
+uint8_t app_meta_ext_pick_staging_slot(void)
+{
+    app_boot_meta_t meta;
+    memcpy(&meta, (const void *)APP_METADATA_PAGE_START, sizeof(meta));
+    if (meta.magic != APP_META_MAGIC || meta.version != APP_META_VERSION) {
+        app_meta_fill_defaults(&meta);
+    }
+    if (meta.ext_ota_staging_cursor >= 3U) {
+        return 0U;
+    }
+    return meta.ext_ota_staging_cursor;
+}
+
 /**
  * 置位 update_flag 并复位进入 bootloader UART OTA；主机在复位后发送 .ota 或裸 bin。
  */
@@ -189,5 +202,38 @@ void app_meta_mark_healthy_goal4(void)
         LOGI("[goal4] APP marked healthy: boot_attempts=0 health_ok=1 meta commit ok\r\n");
     } else {
         LOGI("[goal4] APP mark healthy: meta program FAILED\r\n");
+    }
+}
+
+void app_meta_set_ext_pending_and_reset(uint8_t ext_slot, uint32_t ota_total_len)
+{
+    /* Must match bootloader boot_meta.h */
+    const uint32_t BOOT_EXT_UPGRADE_PENDING = 0xE51A0001UL;
+
+    app_boot_meta_t meta;
+    memcpy(&meta, (const void *)APP_METADATA_PAGE_START, sizeof(meta));
+    if (meta.magic != APP_META_MAGIC || meta.version != APP_META_VERSION) {
+        app_meta_fill_defaults(&meta);
+    }
+
+    meta.upgrade_state = BOOT_EXT_UPGRADE_PENDING;
+    meta.ext_staged_len = ota_total_len;
+    meta.ext_staged_slot = ext_slot;
+    if (ext_slot < 3U) {
+        meta.ext_slot_image_len[ext_slot] = ota_total_len;
+    }
+    meta.ext_ota_staging_cursor = (uint8_t)(((uint32_t)ext_slot + 1U) % 3U);
+
+    LOGI("[app_ota] meta: set PENDING ext_slot=%u len=%lu -> commit\r\n", (unsigned)ext_slot,
+         (unsigned long)ota_total_len);
+
+    if (app_meta_flash_program_page(&meta) != 0) {
+        LOGI("[app_ota] meta: PENDING commit FAILED (stay in APP)\r\n");
+        return;
+    }
+
+    LOGI("[app_ota] meta: PENDING commit OK -> reset to bootloader install\r\n");
+    HAL_NVIC_SystemReset();
+    while (1) {
     }
 }

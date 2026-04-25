@@ -73,6 +73,23 @@ bool ExtOtaStorage_Write(W25QXX_Handle *hf, uint8_t slot_idx, uint32_t offset, c
     return true;
 }
 
+bool ExtOtaStorage_WriteErased(W25QXX_Handle *hf, uint8_t slot_idx, uint32_t offset, const uint8_t *data,
+                               uint32_t len)
+{
+    if (hf == NULL || data == NULL || len == 0U) {
+        return false;
+    }
+    if (!addr_range_ok(slot_idx, offset, len)) {
+        return false;
+    }
+    uint32_t base = ext_ota_slot_base(slot_idx);
+    uint32_t addr = base + offset;
+
+    /* Fast write assumes target is erased (0xFF). */
+    W25QXX_Write_Erased(hf, (uint8_t *)(const void *)data, addr, (uint16_t)len);
+    return true;
+}
+
 /* 从槽内相对偏移读出数据（单次 Read 最多 65535B，长读循环拆分）。 */
 bool ExtOtaStorage_Read(W25QXX_Handle *hf, uint8_t slot_idx, uint32_t offset, uint8_t *data, uint32_t len)
 {

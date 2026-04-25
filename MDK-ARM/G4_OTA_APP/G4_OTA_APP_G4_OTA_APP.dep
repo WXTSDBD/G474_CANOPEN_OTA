@@ -1,6 +1,6 @@
 Dependencies for Project 'G4_OTA_APP', Target 'G4_OTA_APP': (DO NOT MODIFY !)
 F (startup_stm32g474xx.s)(0x69EC7862)(--cpu Cortex-M4.fp -g --apcs=interwork -I ../Core/Inc-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include--pd "__UVISION_VERSION SETA 524" --pd "_RTE_ SETA 1" --pd "STM32G474xx SETA 1"--list startup_stm32g474xx.lst --xref -o g4_ota_app\startup_stm32g474xx.o --depend g4_ota_app\startup_stm32g474xx.d)
-F (../Core/Src/main.c)(0x69EC7860)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\main.o --omf_browse g4_ota_app\main.crf --depend g4_ota_app\main.d)
+F (../Core/Src/main.c)(0x69ECA4AA)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\main.o --omf_browse g4_ota_app\main.crf --depend g4_ota_app\main.d)
 I (../Core/Inc/main.h)(0x69D22B49)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
 I (../Core/Inc/stm32g4xx_hal_conf.h)(0x69EC7860)
@@ -1308,12 +1308,12 @@ I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h)(0x699C600A)
-F (..\product_config\product_config.h)(0x69EC74D0)()
-F (..\OTA_APP\app_meta.c)(0x69EC7383)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\app_meta.o --omf_browse g4_ota_app\app_meta.crf --depend g4_ota_app\app_meta.d)
-I (..\OTA_APP\app_meta.h)(0x69DB4C4B)
+F (..\product_config\product_config.h)(0x69ECAE35)()
+F (..\OTA_APP\app_meta.c)(0x69ECAA13)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\app_meta.o --omf_browse g4_ota_app\app_meta.crf --depend g4_ota_app\app_meta.d)
+I (..\OTA_APP\app_meta.h)(0x69ECAA0C)
 I (D:\keil5\ARM\ARMCC\include\stddef.h)(0x588B8344)
 I (D:\keil5\ARM\ARMCC\include\stdint.h)(0x588B8344)
-I (..\OTA_APP\app_config.h)(0x69DB6CEF)
+I (..\OTA_APP\app_config.h)(0x69ECA4AA)
 I (../uart_log/uart_log.h)(0x69EC73DE)
 I (D:\keil5\ARM\ARMCC\include\stdarg.h)(0x588B8344)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
@@ -1351,8 +1351,8 @@ I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h)(0x699C600A)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x588B8344)
-F (..\OTA_APP\app_uart_trigger.c)(0x69DB611F)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\app_uart_trigger.o --omf_browse g4_ota_app\app_uart_trigger.crf --depend g4_ota_app\app_uart_trigger.d)
-I (..\OTA_APP\app_uart_trigger.h)(0x69DB5272)
+F (..\OTA_APP\app_uart_trigger.c)(0x69ECA4AA)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\app_uart_trigger.o --omf_browse g4_ota_app\app_uart_trigger.crf --depend g4_ota_app\app_uart_trigger.d)
+I (..\OTA_APP\app_uart_trigger.h)(0x69ECA4AA)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
 I (../Core/Inc/stm32g4xx_hal_conf.h)(0x69EC7860)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h)(0x699C600A)
@@ -1389,9 +1389,9 @@ I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h)(0x699C600A)
-I (..\OTA_APP\app_config.h)(0x69DB6CEF)
+I (..\OTA_APP\app_config.h)(0x69ECA4AA)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x588B8344)
-F (..\OTA_APP\app_service.c)(0x69EC737B)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\app_service.o --omf_browse g4_ota_app\app_service.crf --depend g4_ota_app\app_service.d)
+F (..\OTA_APP\app_service.c)(0x69ECA4AB)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\app_service.o --omf_browse g4_ota_app\app_service.crf --depend g4_ota_app\app_service.d)
 I (..\OTA_APP\app_service.h)(0x69DB5588)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
 I (../Core/Inc/stm32g4xx_hal_conf.h)(0x69EC7860)
@@ -1429,13 +1429,18 @@ I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h)(0x699C600A)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h)(0x699C600A)
-I (..\OTA_APP\app_config.h)(0x69DB6CEF)
+I (..\OTA_APP\app_config.h)(0x69ECA4AA)
 I (../uart_log/uart_log.h)(0x69EC73DE)
 I (D:\keil5\ARM\ARMCC\include\stdarg.h)(0x588B8344)
-I (..\OTA_APP\app_meta.h)(0x69DB4C4B)
-I (..\OTA_APP\app_uart_trigger.h)(0x69DB5272)
+I (..\OTA_APP\app_meta.h)(0x69ECAA0C)
+I (..\OTA_APP\app_uart_trigger.h)(0x69ECA4AA)
+I (..\OTA_APP\app_uart_dispatch_service.h)(0x69ECA4AB)
 I (../board_led/board_led.h)(0x69D267C4)
-I (../product_config/product_config.h)(0x69EC74D0)
+I (../product_config/product_config.h)(0x69ECAE35)
+I (../flash/w25qxx.h)(0x69ECA4AB)
+I (D:\keil5\ARM\ARMCC\include\stdbool.h)(0x588B8344)
+I (../Core/Inc/spi.h)(0x69D22B48)
+I (../Core/Inc/main.h)(0x69D22B49)
 I (../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h)(0x699C5FC3)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h)(0x699C5FC3)
 I (../Core/Inc/FreeRTOSConfig.h)(0x69DB572B)
@@ -1450,6 +1455,212 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h)(0x699C5FC3)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x699C5FC3)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x699C5FC3)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x699C5FC3)
+F (..\OTA_APP\paged_download.c)(0x69ECA4AA)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\paged_download.o --omf_browse g4_ota_app\paged_download.crf --depend g4_ota_app\paged_download.d)
+I (..\OTA_APP\paged_download.h)(0x69ECA4AA)
+I (D:\keil5\ARM\ARMCC\include\stdint.h)(0x588B8344)
+I (../uart_log/uart_log.h)(0x69EC73DE)
+I (D:\keil5\ARM\ARMCC\include\stdarg.h)(0x588B8344)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
+I (../Core/Inc/stm32g4xx_hal_conf.h)(0x69EC7860)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h)(0x699C600A)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g4xx.h)(0x699C600A)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g474xx.h)(0x699C600A)
+I (../Drivers/CMSIS/Include/core_cm4.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_version.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_compiler.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_armcc.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/mpu_armv7.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/system_stm32g4xx.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h)(0x699C600A)
+I (D:\keil5\ARM\ARMCC\include\stddef.h)(0x588B8344)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_cortex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_exti.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_fdcan.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash_ramfunc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h)(0x699C600A)
+I (../ext_ota/ext_ota_layout.h)(0x69E798BC)
+I (../ext_ota/ext_ota_storage.h)(0x69ECA4AA)
+I (../flash/w25qxx.h)(0x69ECA4AB)
+I (D:\keil5\ARM\ARMCC\include\stdbool.h)(0x588B8344)
+I (../Core/Inc/spi.h)(0x69D22B48)
+I (../Core/Inc/main.h)(0x69D22B49)
+I (..\OTA_APP\ota_image.h)(0x69EC6FB7)
+I (../Core/Inc/crc.h)(0x69EC785F)
+I (../Core/Inc/usart.h)(0x69D22B48)
+I (D:\keil5\ARM\ARMCC\include\stdio.h)(0x588B8344)
+I (D:\keil5\ARM\ARMCC\include\string.h)(0x588B8344)
+F (..\OTA_APP\ota_paged_service.c)(0x69ECAD9F)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\ota_paged_service.o --omf_browse g4_ota_app\ota_paged_service.crf --depend g4_ota_app\ota_paged_service.d)
+I (..\OTA_APP\ota_paged_service.h)(0x69ECA4AA)
+I (D:\keil5\ARM\ARMCC\include\stdbool.h)(0x588B8344)
+I (D:\keil5\ARM\ARMCC\include\stdint.h)(0x588B8344)
+I (..\OTA_APP\paged_download.h)(0x69ECA4AA)
+I (..\OTA_APP\ota_image.h)(0x69EC6FB7)
+I (../ext_ota/ext_ota_storage.h)(0x69ECA4AA)
+I (../flash/w25qxx.h)(0x69ECA4AB)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
+I (../Core/Inc/stm32g4xx_hal_conf.h)(0x69EC7860)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h)(0x699C600A)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g4xx.h)(0x699C600A)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g474xx.h)(0x699C600A)
+I (../Drivers/CMSIS/Include/core_cm4.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_version.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_compiler.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_armcc.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/mpu_armv7.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/system_stm32g4xx.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h)(0x699C600A)
+I (D:\keil5\ARM\ARMCC\include\stddef.h)(0x588B8344)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_cortex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_exti.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_fdcan.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash_ramfunc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h)(0x699C600A)
+I (../Core/Inc/spi.h)(0x69D22B48)
+I (../Core/Inc/main.h)(0x69D22B49)
+I (../ext_ota/ext_ota_layout.h)(0x69E798BC)
+I (..\OTA_APP\ota_stage_service.h)(0x69ECAD88)
+I (../uart_log/uart_log.h)(0x69EC73DE)
+I (D:\keil5\ARM\ARMCC\include\stdarg.h)(0x588B8344)
+I (../Core/Inc/crc.h)(0x69EC785F)
+I (../Core/Inc/usart.h)(0x69D22B48)
+I (../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h)(0x699C5FC3)
+I (../Core/Inc/FreeRTOSConfig.h)(0x69DB572B)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/task.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/list.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x699C5FC3)
+I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x699C5FC3)
+I (D:\keil5\ARM\ARMCC\include\string.h)(0x588B8344)
+F (..\OTA_APP\ota_stage_service.c)(0x69ECAD8F)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\ota_stage_service.o --omf_browse g4_ota_app\ota_stage_service.crf --depend g4_ota_app\ota_stage_service.d)
+I (..\OTA_APP\ota_stage_service.h)(0x69ECAD88)
+I (D:\keil5\ARM\ARMCC\include\stdbool.h)(0x588B8344)
+I (D:\keil5\ARM\ARMCC\include\stdint.h)(0x588B8344)
+I (..\OTA_APP\app_meta.h)(0x69ECAA0C)
+I (D:\keil5\ARM\ARMCC\include\stddef.h)(0x588B8344)
+I (../ext_ota/ext_ota_storage.h)(0x69ECA4AA)
+I (../flash/w25qxx.h)(0x69ECA4AB)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
+I (../Core/Inc/stm32g4xx_hal_conf.h)(0x69EC7860)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h)(0x699C600A)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g4xx.h)(0x699C600A)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g474xx.h)(0x699C600A)
+I (../Drivers/CMSIS/Include/core_cm4.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_version.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_compiler.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_armcc.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/mpu_armv7.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/system_stm32g4xx.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_cortex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_exti.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_fdcan.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash_ramfunc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h)(0x699C600A)
+I (../Core/Inc/spi.h)(0x69D22B48)
+I (../Core/Inc/main.h)(0x69D22B49)
+I (../ext_ota/ext_ota_layout.h)(0x69E798BC)
+F (..\OTA_APP\app_uart_dispatch_service.c)(0x69ECA4AB)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\app_uart_dispatch_service.o --omf_browse g4_ota_app\app_uart_dispatch_service.crf --depend g4_ota_app\app_uart_dispatch_service.d)
+I (..\OTA_APP\app_uart_dispatch_service.h)(0x69ECA4AB)
+I (..\OTA_APP\app_uart_trigger.h)(0x69ECA4AA)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
+I (../Core/Inc/stm32g4xx_hal_conf.h)(0x69EC7860)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_def.h)(0x699C600A)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g4xx.h)(0x699C600A)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/stm32g474xx.h)(0x699C600A)
+I (../Drivers/CMSIS/Include/core_cm4.h)(0x699C5FC2)
+I (D:\keil5\ARM\ARMCC\include\stdint.h)(0x588B8344)
+I (../Drivers/CMSIS/Include/cmsis_version.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_compiler.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/cmsis_armcc.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Include/mpu_armv7.h)(0x699C5FC2)
+I (../Drivers/CMSIS/Device/ST/STM32G4xx/Include/system_stm32g4xx.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h)(0x699C600A)
+I (D:\keil5\ARM\ARMCC\include\stddef.h)(0x588B8344)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_cortex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_exti.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_fdcan.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash_ramfunc.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_pwr_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_spi_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h)(0x699C600A)
+I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h)(0x699C600A)
+I (..\OTA_APP\ota_paged_service.h)(0x69ECA4AA)
+I (D:\keil5\ARM\ARMCC\include\stdbool.h)(0x588B8344)
+I (../uart_log/uart_log.h)(0x69EC73DE)
+I (D:\keil5\ARM\ARMCC\include\stdarg.h)(0x588B8344)
+I (D:\keil5\ARM\ARMCC\include\string.h)(0x588B8344)
 F (..\uart_log\uart_log.c)(0x69EC7361)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\uart_log.o --omf_browse g4_ota_app\uart_log.crf --depend g4_ota_app\uart_log.d)
 I (..\uart_log\uart_log.h)(0x69EC73DE)
 I (D:\keil5\ARM\ARMCC\include\stdarg.h)(0x588B8344)
@@ -1636,7 +1847,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/task.h)(0x699C5FC3)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/list.h)(0x699C5FC3)
 F (..\flash\flash_selftest.c)(0x69EC7390)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\flash_selftest.o --omf_browse g4_ota_app\flash_selftest.crf --depend g4_ota_app\flash_selftest.d)
 I (..\flash\flash_selftest.h)(0x69DB9143)
-I (..\flash\w25qxx.h)(0x69DB9129)
+I (..\flash\w25qxx.h)(0x69ECA4AB)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
 I (../Core/Inc/stm32g4xx_hal_conf.h)(0x69EC7860)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h)(0x699C600A)
@@ -1680,8 +1891,8 @@ I (../board_led/board_led.h)(0x69D267C4)
 I (../uart_log/uart_log.h)(0x69EC73DE)
 I (D:\keil5\ARM\ARMCC\include\stdarg.h)(0x588B8344)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x588B8344)
-F (..\flash\w25qxx.c)(0x69DB913A)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\w25qxx.o --omf_browse g4_ota_app\w25qxx.crf --depend g4_ota_app\w25qxx.d)
-I (..\flash\w25qxx.h)(0x69DB9129)
+F (..\flash\w25qxx.c)(0x69ECB0B6)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\w25qxx.o --omf_browse g4_ota_app\w25qxx.crf --depend g4_ota_app\w25qxx.d)
+I (..\flash\w25qxx.h)(0x69ECA4AB)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
 I (../Core/Inc/stm32g4xx_hal_conf.h)(0x69EC7860)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h)(0x699C600A)
@@ -1722,9 +1933,9 @@ I (D:\keil5\ARM\ARMCC\include\stdbool.h)(0x588B8344)
 I (../Core/Inc/spi.h)(0x69D22B48)
 I (../Core/Inc/main.h)(0x69D22B49)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x588B8344)
-F (..\ext_ota\ext_ota_storage.c)(0x69EC73A3)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\ext_ota_storage.o --omf_browse g4_ota_app\ext_ota_storage.crf --depend g4_ota_app\ext_ota_storage.d)
-I (..\ext_ota\ext_ota_storage.h)(0x69E798BC)
-I (../flash/w25qxx.h)(0x69DB9129)
+F (..\ext_ota\ext_ota_storage.c)(0x69ECA4AA)(--c99 -c --cpu Cortex-M4.fp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc -I ../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy -I ../Drivers/CMSIS/Device/ST/STM32G4xx/Include -I ../Drivers/CMSIS/Include -I ../board_led -I ../product_config -I ../OTA_APP -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../ext_ota -I ../flash -I ../uart_log-I.\RTE\_G4_OTA_APP-ID:\keil5\ARM\PACK\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\keil5\ARM\PACK\Keil\STM32G4xx_DFP\1.5.0\Drivers\CMSIS\Device\ST\STM32G4xx\Include-D__UVISION_VERSION="524" -D_RTE_ -DSTM32G474xx -DUSE_HAL_DRIVER -DSTM32G474xx-o g4_ota_app\ext_ota_storage.o --omf_browse g4_ota_app\ext_ota_storage.crf --depend g4_ota_app\ext_ota_storage.d)
+I (..\ext_ota\ext_ota_storage.h)(0x69ECA4AA)
+I (../flash/w25qxx.h)(0x69ECA4AB)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h)(0x699C600A)
 I (../Core/Inc/stm32g4xx_hal_conf.h)(0x69EC7860)
 I (../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h)(0x699C600A)
