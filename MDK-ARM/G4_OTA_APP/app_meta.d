@@ -3,7 +3,8 @@ g4_ota_app\app_meta.o: ..\OTA_APP\app_meta.h
 g4_ota_app\app_meta.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
 g4_ota_app\app_meta.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
 g4_ota_app\app_meta.o: ..\OTA_APP\app_config.h
-g4_ota_app\app_meta.o: ..\OTA_APP\app_log.h
+g4_ota_app\app_meta.o: ../uart_log/uart_log.h
+g4_ota_app\app_meta.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdarg.h
 g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h
 g4_ota_app\app_meta.o: ../Core/Inc/stm32g4xx_hal_conf.h
 g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h
@@ -24,6 +25,8 @@ g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio_ex
 g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h
 g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma_ex.h
 g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_cortex.h
+g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc.h
+g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc_ex.h
 g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_exti.h
 g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_fdcan.h
 g4_ota_app\app_meta.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash.h

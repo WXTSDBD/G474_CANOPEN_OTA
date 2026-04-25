@@ -22,6 +22,8 @@ g4_ota_app\main.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_gpio_ex.h
 g4_ota_app\main.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h
 g4_ota_app\main.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma_ex.h
 g4_ota_app\main.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_cortex.h
+g4_ota_app\main.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc.h
+g4_ota_app\main.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc_ex.h
 g4_ota_app\main.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_exti.h
 g4_ota_app\main.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_fdcan.h
 g4_ota_app\main.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash.h
@@ -49,6 +51,7 @@ g4_ota_app\main.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
 g4_ota_app\main.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
 g4_ota_app\main.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
 g4_ota_app\main.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
+g4_ota_app\main.o: ../Core/Inc/crc.h
 g4_ota_app\main.o: ../Core/Inc/fdcan.h
 g4_ota_app\main.o: ../Core/Inc/spi.h
 g4_ota_app\main.o: ../Core/Inc/usart.h

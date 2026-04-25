@@ -21,6 +21,8 @@ g4_ota_app\stm32g4xx_hal_uart_ex.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4x
 g4_ota_app\stm32g4xx_hal_uart_ex.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma.h
 g4_ota_app\stm32g4xx_hal_uart_ex.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_dma_ex.h
 g4_ota_app\stm32g4xx_hal_uart_ex.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_cortex.h
+g4_ota_app\stm32g4xx_hal_uart_ex.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc.h
+g4_ota_app\stm32g4xx_hal_uart_ex.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_crc_ex.h
 g4_ota_app\stm32g4xx_hal_uart_ex.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_exti.h
 g4_ota_app\stm32g4xx_hal_uart_ex.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_fdcan.h
 g4_ota_app\stm32g4xx_hal_uart_ex.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_flash.h

@@ -11,7 +11,7 @@
 #define APP_SLOT_FLASH_BASE         0x08010000U /* Slot A link base (G4_OTA_APP.sct) */
 #define APP_METADATA_PAGE_START     0x0800FC00U
 #define APP_META_MAGIC              0xB007A51EU
-#define APP_META_VERSION            2U
+#define APP_META_VERSION            3U
 /** Same as bootloader boot_config.h BOOT_UPDATE_FLAG */
 #define APP_BOOT_UPDATE_FLAG        (0xAA55AAAAU)
 #define APP_META_SLOT_A             (0U)

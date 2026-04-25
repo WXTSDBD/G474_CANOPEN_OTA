@@ -1,6 +1,6 @@
 #include "app_meta.h"
 #include "app_config.h"
-#include "app_log.h"
+#include "uart_log.h"
 
 #include <string.h>
 
@@ -119,10 +119,10 @@ void app_request_bootloader_ota(void)
     meta.ota_target_slot = APP_OTA_TARGET_USE_INACTIVE;
     meta.update_flag = APP_BOOT_UPDATE_FLAG;
     if (app_meta_flash_program_page(&meta) != 0) {
-        app_log_printf("[ota] set update_flag FAILED\r\n");
+        LOGI("[ota] set update_flag FAILED\r\n");
         return;
     }
-    app_log_printf("[ota] update_flag set, ota_target=inactive (use .ota header), resetting...\r\n");
+    LOGI("[ota] update_flag set, ota_target=inactive (use .ota header), resetting...\r\n");
     HAL_NVIC_SystemReset();
     while (1) {
     }
@@ -147,9 +147,9 @@ void app_meta_promote_pending_if_running(void)
     meta.active_slot = meta.pending_slot;
     meta.pending_slot = APP_META_SLOT_NONE;
     if (app_meta_flash_program_page(&meta) == 0) {
-        app_log_printf("[ab] pending -> active committed (running slot == pending)\r\n");
+        LOGI("[ab] pending -> active committed (running slot == pending)\r\n");
     } else {
-        app_log_printf("[ab] pending -> active commit FAILED\r\n");
+        LOGI("[ab] pending -> active commit FAILED\r\n");
     }
 }
 
@@ -180,14 +180,14 @@ void app_meta_mark_healthy_goal4(void)
     }
     if (meta.health_ok == 1U && meta.boot_attempts == 0U && meta.magic == APP_META_MAGIC
         && meta.version == APP_META_VERSION) {
-        app_log_printf("[goal4] meta already healthy (attempts=0 health=1), skip flash write\r\n");
+        LOGI("[goal4] meta already healthy (attempts=0 health=1), skip flash write\r\n");
         return;
     }
     meta.boot_attempts = 0U;
     meta.health_ok = 1U;
     if (app_meta_flash_program_page(&meta) == 0) {
-        app_log_printf("[goal4] APP marked healthy: boot_attempts=0 health_ok=1 meta commit ok\r\n");
+        LOGI("[goal4] APP marked healthy: boot_attempts=0 health_ok=1 meta commit ok\r\n");
     } else {
-        app_log_printf("[goal4] APP mark healthy: meta program FAILED\r\n");
+        LOGI("[goal4] APP mark healthy: meta program FAILED\r\n");
     }
 }

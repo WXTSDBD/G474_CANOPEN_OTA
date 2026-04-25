@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "cmsis_os.h"
+#include "crc.h"
 #include "fdcan.h"
 #include "spi.h"
 #include "usart.h"
@@ -95,6 +96,7 @@ int main(void)
   MX_FDCAN3_Init();
   MX_SPI1_Init();
   MX_USART3_UART_Init();
+  MX_CRC_Init();
   /* USER CODE BEGIN 2 */
 	  app_service_init(&huart3);
   /* USER CODE END 2 */
