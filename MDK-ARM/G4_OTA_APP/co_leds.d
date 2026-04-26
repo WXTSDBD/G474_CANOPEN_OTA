@@ -1,0 +1,12 @@
+g4_ota_app\co_leds.o: ..\CANopenNode\303\CO_LEDs.c
+g4_ota_app\co_leds.o: ../CANopenNode/303/CO_LEDs.h
+g4_ota_app\co_leds.o: ../CANopenNode/301/CO_driver.h
+g4_ota_app\co_leds.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
+g4_ota_app\co_leds.o: ../CANopenNode/301/CO_config.h
+g4_ota_app\co_leds.o: ../canopen_port/CO_driver_target.h
+g4_ota_app\co_leds.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
+g4_ota_app\co_leds.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
+g4_ota_app\co_leds.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
+g4_ota_app\co_leds.o: ../CANopenNode/301/CO_NMT_Heartbeat.h
+g4_ota_app\co_leds.o: ../CANopenNode/301/CO_ODinterface.h
+g4_ota_app\co_leds.o: ../CANopenNode/301/CO_Emergency.h

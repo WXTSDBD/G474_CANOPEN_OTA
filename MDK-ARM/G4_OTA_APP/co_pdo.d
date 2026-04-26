@@ -1,0 +1,12 @@
+g4_ota_app\co_pdo.o: ..\CANopenNode\301\CO_PDO.c
+g4_ota_app\co_pdo.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
+g4_ota_app\co_pdo.o: ../CANopenNode/301/CO_PDO.h
+g4_ota_app\co_pdo.o: ../CANopenNode/301/CO_ODinterface.h
+g4_ota_app\co_pdo.o: ../CANopenNode/301/CO_driver.h
+g4_ota_app\co_pdo.o: ../CANopenNode/301/CO_config.h
+g4_ota_app\co_pdo.o: ../canopen_port/CO_driver_target.h
+g4_ota_app\co_pdo.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
+g4_ota_app\co_pdo.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
+g4_ota_app\co_pdo.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
+g4_ota_app\co_pdo.o: ../CANopenNode/301/CO_Emergency.h
+g4_ota_app\co_pdo.o: ../CANopenNode/301/CO_SYNC.h

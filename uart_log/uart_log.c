@@ -1,5 +1,7 @@
 #include "uart_log.h"
 
+#include "uart_out.h"
+
 #include <stdio.h>
 
 static UART_HandleTypeDef *s_uart;
@@ -7,6 +9,7 @@ static UART_HandleTypeDef *s_uart;
 void uart_log_init(UART_HandleTypeDef *huart)
 {
     s_uart = huart;
+    uart_out_init(huart);
 }
 
 UART_HandleTypeDef *uart_log_get_uart(void)
@@ -20,7 +23,8 @@ static void uart_log_write_blocking(UART_HandleTypeDef *huart, const uint8_t *da
         return;
     }
 
-    (void)HAL_UART_Transmit(huart, (uint8_t *)data, len, (uint32_t)UART_LOG_DEFAULT_TIMEOUT_MS);
+    (void)huart;
+    uart_out_log_write(data, len, (uint32_t)UART_LOG_DEFAULT_TIMEOUT_MS);
 }
 
 void uart_log_vprintf(const char *fmt, va_list ap)

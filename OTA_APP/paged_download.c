@@ -3,6 +3,7 @@
  */
 #include "paged_download.h"
 #include "uart_log.h"
+#include "uart_out.h"
 #include "ext_ota_layout.h"
 #include "ext_ota_storage.h"
 #include "ota_image.h"
@@ -38,7 +39,7 @@
 /* 向主机回单字节 ACK/NACK（流控与协议应答）。 */
 static void paged_tx_u8(uint8_t b)
 {
-    (void)HAL_UART_Transmit(&huart3, &b, 1U, 1000U);
+    uart_out_proto_write(&b, 1U, 1000U);
 }
 
 /* 4 字节小端转 uint32_t。 */

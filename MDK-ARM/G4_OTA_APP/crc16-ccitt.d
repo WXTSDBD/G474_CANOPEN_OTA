@@ -1,0 +1,9 @@
+g4_ota_app\crc16-ccitt.o: ..\CANopenNode\301\crc16-ccitt.c
+g4_ota_app\crc16-ccitt.o: ../CANopenNode/301/crc16-ccitt.h
+g4_ota_app\crc16-ccitt.o: ../CANopenNode/301/CO_driver.h
+g4_ota_app\crc16-ccitt.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
+g4_ota_app\crc16-ccitt.o: ../CANopenNode/301/CO_config.h
+g4_ota_app\crc16-ccitt.o: ../canopen_port/CO_driver_target.h
+g4_ota_app\crc16-ccitt.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
+g4_ota_app\crc16-ccitt.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
+g4_ota_app\crc16-ccitt.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h

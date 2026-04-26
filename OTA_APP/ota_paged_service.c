@@ -12,6 +12,7 @@
 #include "ext_ota_layout.h"
 #include "ota_stage_service.h"
 #include "uart_log.h"
+#include "uart_out.h"
 #include "crc.h"
 #include "w25qxx.h"
 #include "usart.h"
@@ -79,7 +80,7 @@ static void tx_unlock(void)
 static void tx_u8(uint8_t b)
 {
     tx_lock();
-    (void)HAL_UART_Transmit(&huart3, &b, 1U, 1000U);
+    uart_out_proto_write(&b, 1U, 1000U);
     tx_unlock();
 }
 

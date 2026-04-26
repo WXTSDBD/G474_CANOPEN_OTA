@@ -81,7 +81,7 @@
           </BeforeMake>
           <AfterMake>
             <RunUserProg1>1</RunUserProg1>
-            <RunUserProg2>0</RunUserProg2>
+            <RunUserProg2>1</RunUserProg2>
             <UserProg1Name>fromelf --bin -o ".\Output\@L.bin" "#L"</UserProg1Name>
             <UserProg2Name></UserProg2Name>
             <UserProg1Dos16Mode>0</UserProg1Dos16Mode>
@@ -187,7 +187,7 @@
             <hadIRAM2>0</hadIRAM2>
             <hadIROM2>0</hadIROM2>
             <StupSel>8</StupSel>
-            <useUlib>0</useUlib>
+            <useUlib>1</useUlib>
             <EndSel>0</EndSel>
             <uLtcg>0</uLtcg>
             <nSecure>0</nSecure>
@@ -334,9 +334,9 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>USE_HAL_DRIVER,STM32G474xx</Define>
+              <Define>USE_HAL_DRIVER,STM32G474xx,CO_USE_GLOBALS</Define>
               <Undefine></Undefine>
-              <IncludePath>../Core/Inc;../Drivers/STM32G4xx_HAL_Driver/Inc;../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32G4xx/Include;../Drivers/CMSIS/Include;../board_led;../product_config;../OTA_APP;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../ext_ota;../flash;../uart_log</IncludePath>
+              <IncludePath>../Core/Inc;../Drivers/STM32G4xx_HAL_Driver/Inc;../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy;../Drivers/CMSIS/Device/ST/STM32G4xx/Include;../Drivers/CMSIS/Include;../board_led;../product_config;../OTA_APP;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../ext_ota;../flash;../uart_log;../can_driver;../canopen_port;../CANopenNode/301;../CANopenNode;../CANopenNode/303;../CANopenNode/305;../CANopenNode/example;../CANopenNode/storage</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -884,6 +884,11 @@
               <FileName>uart_log.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\uart_log\uart_log.c</FilePath>
+            </File>
+            <File>
+              <FileName>uart_out.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\uart_log\uart_out.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -1532,6 +1537,156 @@
               <FileName>ext_ota_storage.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\ext_ota\ext_ota_storage.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>can_driver</GroupName>
+          <Files>
+            <File>
+              <FileName>board_can.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\can_driver\board_can.c</FilePath>
+            </File>
+            <File>
+              <FileName>can_driver.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\can_driver\can_driver.c</FilePath>
+            </File>
+            <File>
+              <FileName>can_driver_app.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\can_driver\can_driver_app.c</FilePath>
+            </File>
+            <File>
+              <FileName>can_driver_debug.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\can_driver\can_driver_debug.c</FilePath>
+            </File>
+            <File>
+              <FileName>can_driver_log.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\can_driver\can_driver_log.c</FilePath>
+            </File>
+            <File>
+              <FileName>can_hal_callback.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\can_driver\can_hal_callback.c</FilePath>
+            </File>
+            <File>
+              <FileName>can_service.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\can_driver\can_service.c</FilePath>
+            </File>
+            <File>
+              <FileName>COMMUNICATION_FDCAN.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\can_driver\COMMUNICATION_FDCAN.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>canopen_port</GroupName>
+          <Files>
+            <File>
+              <FileName>CO_driver.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\canopen_port\CO_driver.c</FilePath>
+            </File>
+            <File>
+              <FileName>OD_alias.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\canopen_port\OD_alias.c</FilePath>
+            </File>
+            <File>
+              <FileName>OD_Min.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\canopen_port\OD_Min.c</FilePath>
+            </File>
+            <File>
+              <FileName>canopen_stage1.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\canopen_port\canopen_stage1.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>CANopenNode</GroupName>
+          <Files>
+            <File>
+              <FileName>CO_Emergency.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_Emergency.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_fifo.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_fifo.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_HBconsumer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_HBconsumer.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_NMT_Heartbeat.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_NMT_Heartbeat.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_Node_Guarding.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_Node_Guarding.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_ODinterface.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_ODinterface.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_PDO.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_PDO.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_SDOclient.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_SDOclient.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_SDOserver.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_SDOserver.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_SYNC.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_SYNC.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_TIME.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\CO_TIME.c</FilePath>
+            </File>
+            <File>
+              <FileName>crc16-ccitt.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\301\crc16-ccitt.c</FilePath>
+            </File>
+            <File>
+              <FileName>CANopen.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\CANopen.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_LEDs.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\303\CO_LEDs.c</FilePath>
+            </File>
+            <File>
+              <FileName>CO_LSSslave.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\CANopenNode\305\CO_LSSslave.c</FilePath>
             </File>
           </Files>
         </Group>

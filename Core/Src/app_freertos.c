@@ -49,6 +49,10 @@
 /* USER CODE END Variables */
 osThreadId defaultTaskHandle;
 osThreadId OTA_TASKHandle;
+osThreadId FDCAN1_SendHandle;
+osThreadId FDCAN1_RecieveHandle;
+osThreadId FDCAN2_SendHandle;
+osThreadId FDCAN2_RecieveHandle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -57,6 +61,10 @@ osThreadId OTA_TASKHandle;
 
 void StartDefaultTask(void const * argument);
 void OTA_Task_Entry(void const * argument);
+void FDCAN1_Send_Thread(void const * argument);
+void FDCAN1_Recieve_Thread(void const * argument);
+void FDCAN2_Send_Thread(void const * argument);
+void FDCAN2_Recieve_Thread(void const * argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -94,6 +102,22 @@ void MX_FREERTOS_Init(void) {
   /* definition and creation of OTA_TASK */
   osThreadDef(OTA_TASK, OTA_Task_Entry, osPriorityIdle, 0, 256);
   OTA_TASKHandle = osThreadCreate(osThread(OTA_TASK), NULL);
+
+  /* definition and creation of FDCAN1_Send */
+  osThreadDef(FDCAN1_Send, FDCAN1_Send_Thread, osPriorityIdle, 0, 128);
+  FDCAN1_SendHandle = osThreadCreate(osThread(FDCAN1_Send), NULL);
+
+  /* definition and creation of FDCAN1_Recieve */
+  osThreadDef(FDCAN1_Recieve, FDCAN1_Recieve_Thread, osPriorityIdle, 0, 128);
+  FDCAN1_RecieveHandle = osThreadCreate(osThread(FDCAN1_Recieve), NULL);
+
+  /* definition and creation of FDCAN2_Send */
+  osThreadDef(FDCAN2_Send, FDCAN2_Send_Thread, osPriorityIdle, 0, 128);
+  FDCAN2_SendHandle = osThreadCreate(osThread(FDCAN2_Send), NULL);
+
+  /* definition and creation of FDCAN2_Recieve */
+  osThreadDef(FDCAN2_Recieve, FDCAN2_Recieve_Thread, osPriorityIdle, 0, 128);
+  FDCAN2_RecieveHandle = osThreadCreate(osThread(FDCAN2_Recieve), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -135,6 +159,78 @@ __weak void OTA_Task_Entry(void const * argument)
     osDelay(1);
   }
   /* USER CODE END OTA_Task_Entry */
+}
+
+/* USER CODE BEGIN Header_FDCAN1_Send_Thread */
+/**
+* @brief Function implementing the FDCAN1_Send thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_FDCAN1_Send_Thread */
+__weak void FDCAN1_Send_Thread(void const * argument)
+{
+  /* USER CODE BEGIN FDCAN1_Send_Thread */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END FDCAN1_Send_Thread */
+}
+
+/* USER CODE BEGIN Header_FDCAN1_Recieve_Thread */
+/**
+* @brief Function implementing the FDCAN1_Recieve thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_FDCAN1_Recieve_Thread */
+__weak void FDCAN1_Recieve_Thread(void const * argument)
+{
+  /* USER CODE BEGIN FDCAN1_Recieve_Thread */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END FDCAN1_Recieve_Thread */
+}
+
+/* USER CODE BEGIN Header_FDCAN2_Send_Thread */
+/**
+* @brief Function implementing the FDCAN2_Send thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_FDCAN2_Send_Thread */
+__weak void FDCAN2_Send_Thread(void const * argument)
+{
+  /* USER CODE BEGIN FDCAN2_Send_Thread */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END FDCAN2_Send_Thread */
+}
+
+/* USER CODE BEGIN Header_FDCAN2_Recieve_Thread */
+/**
+* @brief Function implementing the FDCAN2_Recieve thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_FDCAN2_Recieve_Thread */
+__weak void FDCAN2_Recieve_Thread(void const * argument)
+{
+  /* USER CODE BEGIN FDCAN2_Recieve_Thread */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END FDCAN2_Recieve_Thread */
 }
 
 /* Private application code --------------------------------------------------*/

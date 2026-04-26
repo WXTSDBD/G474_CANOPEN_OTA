@@ -39,6 +39,7 @@ g4_ota_app\paged_download.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_t
 g4_ota_app\paged_download.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h
 g4_ota_app\paged_download.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h
 g4_ota_app\paged_download.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
+g4_ota_app\paged_download.o: ../uart_log/uart_out.h
 g4_ota_app\paged_download.o: ../ext_ota/ext_ota_layout.h
 g4_ota_app\paged_download.o: ../ext_ota/ext_ota_storage.h
 g4_ota_app\paged_download.o: ../flash/w25qxx.h

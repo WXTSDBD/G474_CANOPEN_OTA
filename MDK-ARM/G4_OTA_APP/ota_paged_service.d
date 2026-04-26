@@ -48,6 +48,7 @@ g4_ota_app\ota_paged_service.o: ../ext_ota/ext_ota_layout.h
 g4_ota_app\ota_paged_service.o: ..\OTA_APP\ota_stage_service.h
 g4_ota_app\ota_paged_service.o: ../uart_log/uart_log.h
 g4_ota_app\ota_paged_service.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdarg.h
+g4_ota_app\ota_paged_service.o: ../uart_log/uart_out.h
 g4_ota_app\ota_paged_service.o: ../Core/Inc/crc.h
 g4_ota_app\ota_paged_service.o: ../Core/Inc/usart.h
 g4_ota_app\ota_paged_service.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h

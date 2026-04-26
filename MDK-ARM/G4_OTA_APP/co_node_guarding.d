@@ -1,0 +1,12 @@
+g4_ota_app\co_node_guarding.o: ..\CANopenNode\301\CO_Node_Guarding.c
+g4_ota_app\co_node_guarding.o: ../CANopenNode/301/CO_Node_Guarding.h
+g4_ota_app\co_node_guarding.o: ../CANopenNode/301/CO_driver.h
+g4_ota_app\co_node_guarding.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
+g4_ota_app\co_node_guarding.o: ../CANopenNode/301/CO_config.h
+g4_ota_app\co_node_guarding.o: ../canopen_port/CO_driver_target.h
+g4_ota_app\co_node_guarding.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
+g4_ota_app\co_node_guarding.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
+g4_ota_app\co_node_guarding.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
+g4_ota_app\co_node_guarding.o: ../CANopenNode/301/CO_ODinterface.h
+g4_ota_app\co_node_guarding.o: ../CANopenNode/301/CO_Emergency.h
+g4_ota_app\co_node_guarding.o: ../CANopenNode/301/CO_NMT_Heartbeat.h

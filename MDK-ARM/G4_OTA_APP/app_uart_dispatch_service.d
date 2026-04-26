@@ -42,4 +42,5 @@ g4_ota_app\app_uart_dispatch_service.o: ..\OTA_APP\ota_paged_service.h
 g4_ota_app\app_uart_dispatch_service.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
 g4_ota_app\app_uart_dispatch_service.o: ../uart_log/uart_log.h
 g4_ota_app\app_uart_dispatch_service.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdarg.h
+g4_ota_app\app_uart_dispatch_service.o: ../uart_log/uart_out.h
 g4_ota_app\app_uart_dispatch_service.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h

@@ -57,3 +57,5 @@ g4_ota_app\main.o: ../Core/Inc/spi.h
 g4_ota_app\main.o: ../Core/Inc/usart.h
 g4_ota_app\main.o: ../Core/Inc/gpio.h
 g4_ota_app\main.o: ../OTA_APP/app_service.h
+g4_ota_app\main.o: ../can_driver/can_driver_log.h
+g4_ota_app\main.o: ../can_driver/can_types.h

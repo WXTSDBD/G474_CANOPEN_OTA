@@ -38,4 +38,5 @@ g4_ota_app\uart_log.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim.h
 g4_ota_app\uart_log.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h
 g4_ota_app\uart_log.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h
 g4_ota_app\uart_log.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
+g4_ota_app\uart_log.o: ..\uart_log\uart_out.h
 g4_ota_app\uart_log.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdio.h

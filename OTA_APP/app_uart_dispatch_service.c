@@ -9,6 +9,7 @@
 #include "app_uart_trigger.h"
 #include "ota_paged_service.h"
 #include "uart_log.h"
+#include "uart_out.h"
 #include "stm32g4xx_hal.h"
 
 #include <string.h>
@@ -31,8 +32,10 @@ static void set_mode(uart_mode_t m)
     }
     s_mode = m;
     if (m == UART_MODE_CLI) {
+        uart_out_set_mode(UART_OUT_MODE_NORMAL);
         LOGI("[app_uart] mode=CLI\r\n");
     } else {
+        uart_out_set_mode(UART_OUT_MODE_OTA_ACTIVE);
         LOGI("[app_uart] mode=OTA_PAGED\r\n");
     }
 }
@@ -58,8 +61,10 @@ static void cli_feed_byte(uint8_t rx)
         if (*p != '\0') {
             if (strcmp(p, "#OTA") == 0 || strcmp(p, "OTA") == 0 || strcmp(p, "U") == 0 || strcmp(p, "ENTER_OTA") == 0) {
                 LOGI("[app_ota] enter paged (dispatcher)\r\n");
-                set_mode(UART_MODE_OTA_PAGED);
+                /* IMPORTANT: emit the paged probe line while still in CLI mode,
+                 * so host auto-probe can see "wait for image size" before logs are muted. */
                 ota_paged_service_begin();
+                set_mode(UART_MODE_OTA_PAGED);
             }
         }
         s_line_len = 0U;
