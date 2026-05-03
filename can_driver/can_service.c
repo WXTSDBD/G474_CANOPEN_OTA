@@ -72,7 +72,8 @@
 static void can_svc_send_sdo_expedited_read(uint16_t index, uint8_t subindex)
 {
     can_frame_t f;
-    memset(f.data, 0, sizeof(f.data));
+    (void)memset(&f, 0, sizeof(f));
+    f.fd_format = 0U;
     f.id = 0x600U + (uint32_t)CAN_SVC_SLAVE_NODE_ID;
     f.dlc = 8U;
     f.data[0] = 0x40U;
@@ -85,7 +86,8 @@ static void can_svc_send_sdo_expedited_read(uint16_t index, uint8_t subindex)
 static void can_svc_send_sdo_expedited_write_uint16(uint16_t index, uint8_t subindex, uint16_t value)
 {
     can_frame_t f;
-    memset(f.data, 0, sizeof(f.data));
+    (void)memset(&f, 0, sizeof(f));
+    f.fd_format = 0U;
     f.id = 0x600U + (uint32_t)CAN_SVC_SLAVE_NODE_ID;
     f.dlc = 8U;
     f.data[0] = 0x2BU;
@@ -100,7 +102,8 @@ static void can_svc_send_sdo_expedited_write_uint16(uint16_t index, uint8_t subi
 static void can_svc_send_nmt(uint8_t cs)
 {
     can_frame_t f;
-    memset(f.data, 0, sizeof(f.data));
+    (void)memset(&f, 0, sizeof(f));
+    f.fd_format = 0U;
     f.id = 0x000U;
     f.dlc = 2U;
     f.data[0] = cs;

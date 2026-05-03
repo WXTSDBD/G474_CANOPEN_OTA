@@ -11,7 +11,7 @@
 
 #define OD_DEFINITION
 #include "301/CO_ODinterface.h"
-#include "OD_Min.h"
+#include "OD_Min_20260503.h"
 
 #if CO_VERSION_MAJOR < 4
 #error This Object dictionary is compatible with CANopenNode V4.0 and above!
@@ -20,7 +20,7 @@
 /*******************************************************************************
     OD data initialization of all groups
 *******************************************************************************/
-OD_Min_ATTR_PERSIST_COMM OD_Min_PERSIST_COMM_t OD_Min_PERSIST_COMM = {
+OD_Min_20260503_ATTR_PERSIST_COMM OD_Min_20260503_PERSIST_COMM_t OD_Min_20260503_PERSIST_COMM = {
     .x1000_deviceType = 0x00000000,
     .x1005_COB_ID_SYNCMessage = 0x00000080,
     .x1006_communicationCyclePeriod = 0x00000000,
@@ -197,7 +197,7 @@ OD_Min_ATTR_PERSIST_COMM OD_Min_PERSIST_COMM_t OD_Min_PERSIST_COMM = {
     .x2110_calibrationData = {0, 0, 0, 0}
 };
 
-OD_Min_ATTR_RAM OD_Min_RAM_t OD_Min_RAM = {
+OD_Min_20260503_ATTR_RAM OD_Min_20260503_RAM_t OD_Min_20260503_RAM = {
     .x1001_errorRegister = 0x00,
     .x1010_storeParameters_sub0 = 0x04,
     .x1010_storeParameters = {0x00000001, 0x00000001, 0x00000001, 0x00000001},
@@ -212,12 +212,17 @@ OD_Min_ATTR_RAM OD_Min_RAM_t OD_Min_RAM = {
     .x2001_OTA_Status = 0x00,
     .x2002_OTA_FileSize = 0x00000000,
     .x2003_OTA_CRC = 0x00000000,
-    .x2004_OTA_OffsetBlockNumber = 0x00000000,
-    .x2005_OTA_SlotSelect = 0x00000000,
+    .x2004_OTA_ChunkSize = 512U,
+    .x2005_OTA_Caps = 0x00000007U,
     .x2006_OTA_LastError = 0x00000000,
     .x2007_OTA_Progress = 0x00000000,
-    .x2008_OTA_MaxBlockSize = 0x00000000,
+    .x2008_OTA_MaxBlockSize = 1024U,
     .x2009__0x2009 = 0x0000,
+    .x200A_OTA_ChunkCRC = {
+        .sub = 0x02,
+        .OTA_ChunkIndex = 0x0001,
+        .OTA_ChunkCRC = 0x00000001
+    },
     .x6040_controlword = 0x0000,
     .x6041_statusword = 0x0000,
     .x6060_modesOfOperation = 0,
@@ -269,12 +274,13 @@ typedef struct {
     OD_obj_var_t o_2001_OTA_Status;
     OD_obj_var_t o_2002_OTA_FileSize;
     OD_obj_var_t o_2003_OTA_CRC;
-    OD_obj_var_t o_2004_OTA_OffsetBlockNumber;
-    OD_obj_var_t o_2005_OTA_SlotSelect;
+    OD_obj_var_t o_2004_OTA_ChunkSize;
+    OD_obj_var_t o_2005_OTA_Caps;
     OD_obj_var_t o_2006_OTA_LastError;
     OD_obj_var_t o_2007_OTA_Progress;
     OD_obj_var_t o_2008_OTA_MaxBlockSize;
     OD_obj_var_t o_2009__0x2009;
+    OD_obj_record_t o_200A_OTA_ChunkCRC[3];
     OD_obj_var_t o_2010_OTA_DataBlock;
     OD_obj_array_t o_2100_deviceParameters;
     OD_obj_array_t o_2101_PID_Parameters;
@@ -285,17 +291,26 @@ typedef struct {
     OD_obj_var_t o_6061_modeOfOperationDisplay;
     OD_obj_var_t o_606C_velocityActualValue;
     OD_obj_var_t o_60FF_targetVelocity;
-} OD_MinObjs_t;
+} OD_Min_20260503Objs_t;
 
-static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
+/*
+ * Manual patch: 0x2010 OTA_DataBlock — backing buffer + max length for SDO segmented download.
+ * See canopen_port/README_OD_Min_manual_patch.md; CO_CONFIG_SDO_SRV_BUFFER_SIZE must be >= this.
+ */
+#ifndef CO_OD_2010_BUF_SIZE
+#define CO_OD_2010_BUF_SIZE 1024U
+#endif
+static uint8_t s_od2010_buf[CO_OD_2010_BUF_SIZE];
+
+static CO_PROGMEM OD_Min_20260503Objs_t OD_Min_20260503Objs = {
     .o_1000_deviceType = {
-        .dataOrig = &OD_Min_PERSIST_COMM.x1000_deviceType,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1000_deviceType,
         .attribute = ODA_SDO_R | ODA_MB,
         .dataLength = 4
     },
     .o_1001_errorRegister = {
-        .dataOrig = &OD_Min_RAM.x1001_errorRegister,
-        .attribute = ODA_SDO_R | ODA_TPDO,
+        .dataOrig = &OD_Min_20260503_RAM.x1001_errorRegister,
+        .attribute = ODA_SDO_R | ODA_TRPDO,
         .dataLength = 1
     },
     .o_1003_pre_definedErrorField = {
@@ -307,142 +322,142 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
         .dataElementSizeof = sizeof(uint32_t)
     },
     .o_1005_COB_ID_SYNCMessage = {
-        .dataOrig = &OD_Min_PERSIST_COMM.x1005_COB_ID_SYNCMessage,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1005_COB_ID_SYNCMessage,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
     .o_1006_communicationCyclePeriod = {
-        .dataOrig = &OD_Min_PERSIST_COMM.x1006_communicationCyclePeriod,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1006_communicationCyclePeriod,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
     .o_1007_synchronousWindowLength = {
-        .dataOrig = &OD_Min_PERSIST_COMM.x1007_synchronousWindowLength,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1007_synchronousWindowLength,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
     .o_1010_storeParameters = {
-        .dataOrig0 = &OD_Min_RAM.x1010_storeParameters_sub0,
-        .dataOrig = &OD_Min_RAM.x1010_storeParameters[0],
+        .dataOrig0 = &OD_Min_20260503_RAM.x1010_storeParameters_sub0,
+        .dataOrig = &OD_Min_20260503_RAM.x1010_storeParameters[0],
         .attribute0 = ODA_SDO_R,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataElementLength = 4,
         .dataElementSizeof = sizeof(uint32_t)
     },
     .o_1011_restoreDefaultParameters = {
-        .dataOrig0 = &OD_Min_RAM.x1011_restoreDefaultParameters_sub0,
-        .dataOrig = &OD_Min_RAM.x1011_restoreDefaultParameters[0],
+        .dataOrig0 = &OD_Min_20260503_RAM.x1011_restoreDefaultParameters_sub0,
+        .dataOrig = &OD_Min_20260503_RAM.x1011_restoreDefaultParameters[0],
         .attribute0 = ODA_SDO_R,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataElementLength = 4,
         .dataElementSizeof = sizeof(uint32_t)
     },
     .o_1012_COB_IDTimeStampObject = {
-        .dataOrig = &OD_Min_PERSIST_COMM.x1012_COB_IDTimeStampObject,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1012_COB_IDTimeStampObject,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
     .o_1014_COB_ID_EMCY = {
-        .dataOrig = &OD_Min_PERSIST_COMM.x1014_COB_ID_EMCY,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1014_COB_ID_EMCY,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
     .o_1015_inhibitTimeEMCY = {
-        .dataOrig = &OD_Min_PERSIST_COMM.x1015_inhibitTimeEMCY,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1015_inhibitTimeEMCY,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 2
     },
     .o_1016_consumerHeartbeatTime = {
-        .dataOrig0 = &OD_Min_PERSIST_COMM.x1016_consumerHeartbeatTime_sub0,
-        .dataOrig = &OD_Min_PERSIST_COMM.x1016_consumerHeartbeatTime[0],
+        .dataOrig0 = &OD_Min_20260503_PERSIST_COMM.x1016_consumerHeartbeatTime_sub0,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1016_consumerHeartbeatTime[0],
         .attribute0 = ODA_SDO_R,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataElementLength = 4,
         .dataElementSizeof = sizeof(uint32_t)
     },
     .o_1017_producerHeartbeatTime = {
-        .dataOrig = &OD_Min_PERSIST_COMM.x1017_producerHeartbeatTime,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1017_producerHeartbeatTime,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 2
     },
     .o_1018_identity = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1018_identity.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1018_identity.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1018_identity.vendor_ID,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1018_identity.vendor_ID,
             .subIndex = 1,
             .attribute = ODA_SDO_R | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1018_identity.productCode,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1018_identity.productCode,
             .subIndex = 2,
             .attribute = ODA_SDO_R | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1018_identity.revisionNumber,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1018_identity.revisionNumber,
             .subIndex = 3,
             .attribute = ODA_SDO_R | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1018_identity.serialNumber,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1018_identity.serialNumber,
             .subIndex = 4,
             .attribute = ODA_SDO_R | ODA_MB,
             .dataLength = 4
         }
     },
     .o_1019_synchronousCounterOverflowValue = {
-        .dataOrig = &OD_Min_PERSIST_COMM.x1019_synchronousCounterOverflowValue,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1019_synchronousCounterOverflowValue,
         .attribute = ODA_SDO_RW,
         .dataLength = 1
     },
     .o_1200_SDOServerParameter = {
         {
-            .dataOrig = &OD_Min_RAM.x1200_SDOServerParameter.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_RAM.x1200_SDOServerParameter.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_RAM.x1200_SDOServerParameter.COB_IDClientToServerRx,
+            .dataOrig = &OD_Min_20260503_RAM.x1200_SDOServerParameter.COB_IDClientToServerRx,
             .subIndex = 1,
-            .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
+            .attribute = ODA_SDO_R | ODA_TRPDO | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_RAM.x1200_SDOServerParameter.COB_IDServerToClientTx,
+            .dataOrig = &OD_Min_20260503_RAM.x1200_SDOServerParameter.COB_IDServerToClientTx,
             .subIndex = 2,
-            .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
+            .attribute = ODA_SDO_R | ODA_TRPDO | ODA_MB,
             .dataLength = 4
         }
     },
     .o_1280_SDOClientParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1280_SDOClientParameter.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1280_SDOClientParameter.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1280_SDOClientParameter.COB_IDClientToServerTx,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1280_SDOClientParameter.COB_IDClientToServerTx,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_TRPDO | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1280_SDOClientParameter.COB_IDServerToClientRx,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1280_SDOClientParameter.COB_IDServerToClientRx,
             .subIndex = 2,
             .attribute = ODA_SDO_RW | ODA_TRPDO | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1280_SDOClientParameter.node_IDOfTheSDOServer,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1280_SDOClientParameter.node_IDOfTheSDOServer,
             .subIndex = 3,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
@@ -450,25 +465,25 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1400_RPDOCommunicationParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1400_RPDOCommunicationParameter.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1400_RPDOCommunicationParameter.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1400_RPDOCommunicationParameter.COB_IDUsedByRPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1400_RPDOCommunicationParameter.COB_IDUsedByRPDO,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1400_RPDOCommunicationParameter.transmissionType,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1400_RPDOCommunicationParameter.transmissionType,
             .subIndex = 2,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1400_RPDOCommunicationParameter.eventTimer,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1400_RPDOCommunicationParameter.eventTimer,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
@@ -476,25 +491,25 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1401_RPDOCommunicationParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1401_RPDOCommunicationParameter.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1401_RPDOCommunicationParameter.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1401_RPDOCommunicationParameter.COB_IDUsedByRPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1401_RPDOCommunicationParameter.COB_IDUsedByRPDO,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1401_RPDOCommunicationParameter.transmissionType,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1401_RPDOCommunicationParameter.transmissionType,
             .subIndex = 2,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1401_RPDOCommunicationParameter.eventTimer,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1401_RPDOCommunicationParameter.eventTimer,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
@@ -502,25 +517,25 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1402_RPDOCommunicationParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1402_RPDOCommunicationParameter.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1402_RPDOCommunicationParameter.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1402_RPDOCommunicationParameter.COB_IDUsedByRPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1402_RPDOCommunicationParameter.COB_IDUsedByRPDO,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1402_RPDOCommunicationParameter.transmissionType,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1402_RPDOCommunicationParameter.transmissionType,
             .subIndex = 2,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1402_RPDOCommunicationParameter.eventTimer,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1402_RPDOCommunicationParameter.eventTimer,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
@@ -528,25 +543,25 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1403_RPDOCommunicationParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1403_RPDOCommunicationParameter.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1403_RPDOCommunicationParameter.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1403_RPDOCommunicationParameter.COB_IDUsedByRPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1403_RPDOCommunicationParameter.COB_IDUsedByRPDO,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1403_RPDOCommunicationParameter.transmissionType,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1403_RPDOCommunicationParameter.transmissionType,
             .subIndex = 2,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1403_RPDOCommunicationParameter.eventTimer,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1403_RPDOCommunicationParameter.eventTimer,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
@@ -554,55 +569,55 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1600_RPDOMappingParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1600_RPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1600_RPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
             .subIndex = 0,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject1,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject1,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject2,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject2,
             .subIndex = 2,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject3,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject3,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject4,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject4,
             .subIndex = 4,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject5,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject5,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject6,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject6,
             .subIndex = 6,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject7,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject7,
             .subIndex = 7,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject8,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1600_RPDOMappingParameter.applicationObject8,
             .subIndex = 8,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
@@ -610,55 +625,55 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1601_RPDOMappingParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1601_RPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1601_RPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
             .subIndex = 0,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject1,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject1,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject2,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject2,
             .subIndex = 2,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject3,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject3,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject4,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject4,
             .subIndex = 4,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject5,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject5,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject6,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject6,
             .subIndex = 6,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject7,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject7,
             .subIndex = 7,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject8,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1601_RPDOMappingParameter.applicationObject8,
             .subIndex = 8,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
@@ -666,55 +681,55 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1602_RPDOMappingParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1602_RPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1602_RPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
             .subIndex = 0,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject1,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject1,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject2,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject2,
             .subIndex = 2,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject3,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject3,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject4,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject4,
             .subIndex = 4,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject5,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject5,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject6,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject6,
             .subIndex = 6,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject7,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject7,
             .subIndex = 7,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject8,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1602_RPDOMappingParameter.applicationObject8,
             .subIndex = 8,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
@@ -722,55 +737,55 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1603_RPDOMappingParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1603_RPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1603_RPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
             .subIndex = 0,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject1,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject1,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject2,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject2,
             .subIndex = 2,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject3,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject3,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject4,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject4,
             .subIndex = 4,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject5,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject5,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject6,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject6,
             .subIndex = 6,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject7,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject7,
             .subIndex = 7,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject8,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1603_RPDOMappingParameter.applicationObject8,
             .subIndex = 8,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
@@ -778,37 +793,37 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1800_TPDOCommunicationParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1800_TPDOCommunicationParameter.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1800_TPDOCommunicationParameter.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1800_TPDOCommunicationParameter.COB_IDUsedByTPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1800_TPDOCommunicationParameter.COB_IDUsedByTPDO,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1800_TPDOCommunicationParameter.transmissionType,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1800_TPDOCommunicationParameter.transmissionType,
             .subIndex = 2,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1800_TPDOCommunicationParameter.inhibitTime,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1800_TPDOCommunicationParameter.inhibitTime,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1800_TPDOCommunicationParameter.eventTimer,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1800_TPDOCommunicationParameter.eventTimer,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1800_TPDOCommunicationParameter.SYNCStartValue,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1800_TPDOCommunicationParameter.SYNCStartValue,
             .subIndex = 6,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
@@ -816,37 +831,37 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1801_TPDOCommunicationParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1801_TPDOCommunicationParameter.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1801_TPDOCommunicationParameter.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1801_TPDOCommunicationParameter.COB_IDUsedByTPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1801_TPDOCommunicationParameter.COB_IDUsedByTPDO,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1801_TPDOCommunicationParameter.transmissionType,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1801_TPDOCommunicationParameter.transmissionType,
             .subIndex = 2,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1801_TPDOCommunicationParameter.inhibitTime,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1801_TPDOCommunicationParameter.inhibitTime,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1801_TPDOCommunicationParameter.eventTimer,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1801_TPDOCommunicationParameter.eventTimer,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1801_TPDOCommunicationParameter.SYNCStartValue,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1801_TPDOCommunicationParameter.SYNCStartValue,
             .subIndex = 6,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
@@ -854,37 +869,37 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1802_TPDOCommunicationParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1802_TPDOCommunicationParameter.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1802_TPDOCommunicationParameter.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1802_TPDOCommunicationParameter.COB_IDUsedByTPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1802_TPDOCommunicationParameter.COB_IDUsedByTPDO,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1802_TPDOCommunicationParameter.transmissionType,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1802_TPDOCommunicationParameter.transmissionType,
             .subIndex = 2,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1802_TPDOCommunicationParameter.inhibitTime,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1802_TPDOCommunicationParameter.inhibitTime,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1802_TPDOCommunicationParameter.eventTimer,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1802_TPDOCommunicationParameter.eventTimer,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1802_TPDOCommunicationParameter.SYNCStartValue,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1802_TPDOCommunicationParameter.SYNCStartValue,
             .subIndex = 6,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
@@ -892,37 +907,37 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1803_TPDOCommunicationParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1803_TPDOCommunicationParameter.highestSub_indexSupported,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1803_TPDOCommunicationParameter.highestSub_indexSupported,
             .subIndex = 0,
             .attribute = ODA_SDO_R,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1803_TPDOCommunicationParameter.COB_IDUsedByTPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1803_TPDOCommunicationParameter.COB_IDUsedByTPDO,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1803_TPDOCommunicationParameter.transmissionType,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1803_TPDOCommunicationParameter.transmissionType,
             .subIndex = 2,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1803_TPDOCommunicationParameter.inhibitTime,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1803_TPDOCommunicationParameter.inhibitTime,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1803_TPDOCommunicationParameter.eventTimer,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1803_TPDOCommunicationParameter.eventTimer,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 2
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1803_TPDOCommunicationParameter.SYNCStartValue,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1803_TPDOCommunicationParameter.SYNCStartValue,
             .subIndex = 6,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
@@ -930,55 +945,55 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1A00_TPDOMappingParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A00_TPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A00_TPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
             .subIndex = 0,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject1,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject1,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject2,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject2,
             .subIndex = 2,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject3,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject3,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject4,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject4,
             .subIndex = 4,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject5,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject5,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject6,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject6,
             .subIndex = 6,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject7,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject7,
             .subIndex = 7,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject8,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A00_TPDOMappingParameter.applicationObject8,
             .subIndex = 8,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
@@ -986,55 +1001,55 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1A01_TPDOMappingParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A01_TPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A01_TPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
             .subIndex = 0,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject1,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject1,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject2,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject2,
             .subIndex = 2,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject3,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject3,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject4,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject4,
             .subIndex = 4,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject5,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject5,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject6,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject6,
             .subIndex = 6,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject7,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject7,
             .subIndex = 7,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject8,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A01_TPDOMappingParameter.applicationObject8,
             .subIndex = 8,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
@@ -1042,55 +1057,55 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1A02_TPDOMappingParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A02_TPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A02_TPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
             .subIndex = 0,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject1,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject1,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject2,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject2,
             .subIndex = 2,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject3,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject3,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject4,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject4,
             .subIndex = 4,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject5,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject5,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject6,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject6,
             .subIndex = 6,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject7,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject7,
             .subIndex = 7,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject8,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A02_TPDOMappingParameter.applicationObject8,
             .subIndex = 8,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
@@ -1098,166 +1113,186 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
     },
     .o_1A03_TPDOMappingParameter = {
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A03_TPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A03_TPDOMappingParameter.numberOfMappedApplicationObjectsInPDO,
             .subIndex = 0,
             .attribute = ODA_SDO_RW,
             .dataLength = 1
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject1,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject1,
             .subIndex = 1,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject2,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject2,
             .subIndex = 2,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject3,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject3,
             .subIndex = 3,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject4,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject4,
             .subIndex = 4,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject5,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject5,
             .subIndex = 5,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject6,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject6,
             .subIndex = 6,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject7,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject7,
             .subIndex = 7,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         },
         {
-            .dataOrig = &OD_Min_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject8,
+            .dataOrig = &OD_Min_20260503_PERSIST_COMM.x1A03_TPDOMappingParameter.applicationObject8,
             .subIndex = 8,
             .attribute = ODA_SDO_RW | ODA_MB,
             .dataLength = 4
         }
     },
     .o_2000_OTACommand = {
-        .dataOrig = &OD_Min_RAM.x2000_OTACommand,
+        .dataOrig = &OD_Min_20260503_RAM.x2000_OTACommand,
         .attribute = ODA_SDO_RW,
         .dataLength = 1
     },
     .o_2001_OTA_Status = {
-        .dataOrig = &OD_Min_RAM.x2001_OTA_Status,
+        .dataOrig = &OD_Min_20260503_RAM.x2001_OTA_Status,
         .attribute = ODA_SDO_RW,
         .dataLength = 1
     },
     .o_2002_OTA_FileSize = {
-        .dataOrig = &OD_Min_RAM.x2002_OTA_FileSize,
+        .dataOrig = &OD_Min_20260503_RAM.x2002_OTA_FileSize,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
     .o_2003_OTA_CRC = {
-        .dataOrig = &OD_Min_RAM.x2003_OTA_CRC,
+        .dataOrig = &OD_Min_20260503_RAM.x2003_OTA_CRC,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
-    .o_2004_OTA_OffsetBlockNumber = {
-        .dataOrig = &OD_Min_RAM.x2004_OTA_OffsetBlockNumber,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
+    .o_2004_OTA_ChunkSize = {
+        .dataOrig = &OD_Min_20260503_RAM.x2004_OTA_ChunkSize,
+        .attribute = ODA_SDO_R | ODA_MB,
+        .dataLength = 2
     },
-    .o_2005_OTA_SlotSelect = {
-        .dataOrig = &OD_Min_RAM.x2005_OTA_SlotSelect,
-        .attribute = ODA_SDO_RW | ODA_MB,
+    .o_2005_OTA_Caps = {
+        .dataOrig = &OD_Min_20260503_RAM.x2005_OTA_Caps,
+        .attribute = ODA_SDO_R | ODA_MB,
         .dataLength = 4
     },
     .o_2006_OTA_LastError = {
-        .dataOrig = &OD_Min_RAM.x2006_OTA_LastError,
+        .dataOrig = &OD_Min_20260503_RAM.x2006_OTA_LastError,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
     .o_2007_OTA_Progress = {
-        .dataOrig = &OD_Min_RAM.x2007_OTA_Progress,
+        .dataOrig = &OD_Min_20260503_RAM.x2007_OTA_Progress,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 4
     },
     .o_2008_OTA_MaxBlockSize = {
-        .dataOrig = &OD_Min_RAM.x2008_OTA_MaxBlockSize,
-        .attribute = ODA_SDO_RW | ODA_MB,
+        .dataOrig = &OD_Min_20260503_RAM.x2008_OTA_MaxBlockSize,
+        .attribute = ODA_SDO_R | ODA_MB,
         .dataLength = 4
     },
     .o_2009__0x2009 = {
-        .dataOrig = &OD_Min_RAM.x2009__0x2009,
+        .dataOrig = &OD_Min_20260503_RAM.x2009__0x2009,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataLength = 2
     },
+    .o_200A_OTA_ChunkCRC = {
+        {
+            .dataOrig = &OD_Min_20260503_RAM.x200A_OTA_ChunkCRC.sub,
+            .subIndex = 0,
+            .attribute = ODA_SDO_R,
+            .dataLength = 1
+        },
+        {
+            .dataOrig = &OD_Min_20260503_RAM.x200A_OTA_ChunkCRC.OTA_ChunkIndex,
+            .subIndex = 1,
+            .attribute = ODA_SDO_RW | ODA_MB,
+            .dataLength = 2
+        },
+        {
+            .dataOrig = &OD_Min_20260503_RAM.x200A_OTA_ChunkCRC.OTA_ChunkCRC,
+            .subIndex = 2,
+            .attribute = ODA_SDO_RW | ODA_MB,
+            .dataLength = 4
+        }
+    },
     .o_2010_OTA_DataBlock = {
-        .dataOrig = NULL,
-        .attribute = ODA_SDO_RW,
-        .dataLength = 0
+        .dataOrig = s_od2010_buf,
+        .attribute = ODA_SDO_RW | ODA_STR,
+        .dataLength = CO_OD_2010_BUF_SIZE
     },
     .o_2100_deviceParameters = {
-        .dataOrig0 = &OD_Min_PERSIST_COMM.x2100_deviceParameters_sub0,
-        .dataOrig = &OD_Min_PERSIST_COMM.x2100_deviceParameters[0],
+        .dataOrig0 = &OD_Min_20260503_PERSIST_COMM.x2100_deviceParameters_sub0,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x2100_deviceParameters[0],
         .attribute0 = ODA_SDO_R,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataElementLength = 4,
         .dataElementSizeof = sizeof(uint32_t)
     },
     .o_2101_PID_Parameters = {
-        .dataOrig0 = &OD_Min_PERSIST_COMM.x2101_PID_Parameters_sub0,
-        .dataOrig = &OD_Min_PERSIST_COMM.x2101_PID_Parameters[0],
+        .dataOrig0 = &OD_Min_20260503_PERSIST_COMM.x2101_PID_Parameters_sub0,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x2101_PID_Parameters[0],
         .attribute0 = ODA_SDO_R,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataElementLength = 4,
         .dataElementSizeof = sizeof(uint32_t)
     },
     .o_2110_calibrationData = {
-        .dataOrig0 = &OD_Min_PERSIST_COMM.x2110_calibrationData_sub0,
-        .dataOrig = &OD_Min_PERSIST_COMM.x2110_calibrationData[0],
+        .dataOrig0 = &OD_Min_20260503_PERSIST_COMM.x2110_calibrationData_sub0,
+        .dataOrig = &OD_Min_20260503_PERSIST_COMM.x2110_calibrationData[0],
         .attribute0 = ODA_SDO_R,
         .attribute = ODA_SDO_RW | ODA_MB,
         .dataElementLength = 2,
         .dataElementSizeof = sizeof(int16_t)
     },
     .o_6040_controlword = {
-        .dataOrig = &OD_Min_RAM.x6040_controlword,
+        .dataOrig = &OD_Min_20260503_RAM.x6040_controlword,
         .attribute = ODA_SDO_RW | ODA_RPDO | ODA_MB,
         .dataLength = 2
     },
     .o_6041_statusword = {
-        .dataOrig = &OD_Min_RAM.x6041_statusword,
-        .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
+        .dataOrig = &OD_Min_20260503_RAM.x6041_statusword,
+        .attribute = ODA_SDO_R | ODA_TRPDO | ODA_MB,
         .dataLength = 2
     },
     .o_6060_modesOfOperation = {
-        .dataOrig = &OD_Min_RAM.x6060_modesOfOperation,
+        .dataOrig = &OD_Min_20260503_RAM.x6060_modesOfOperation,
         .attribute = ODA_SDO_RW,
         .dataLength = 1
     },
     .o_6061_modeOfOperationDisplay = {
-        .dataOrig = &OD_Min_RAM.x6061_modeOfOperationDisplay,
+        .dataOrig = &OD_Min_20260503_RAM.x6061_modeOfOperationDisplay,
         .attribute = ODA_SDO_R,
         .dataLength = 1
     },
     .o_606C_velocityActualValue = {
-        .dataOrig = &OD_Min_RAM.x606C_velocityActualValue,
-        .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
+        .dataOrig = &OD_Min_20260503_RAM.x606C_velocityActualValue,
+        .attribute = ODA_SDO_R | ODA_TRPDO | ODA_MB,
         .dataLength = 4
     },
     .o_60FF_targetVelocity = {
-        .dataOrig = &OD_Min_RAM.x60FF_targetVelocity,
+        .dataOrig = &OD_Min_20260503_RAM.x60FF_targetVelocity,
         .attribute = ODA_SDO_RW | ODA_RPDO | ODA_MB,
         .dataLength = 4
     }
@@ -1267,71 +1302,70 @@ static CO_PROGMEM OD_MinObjs_t OD_MinObjs = {
 /*******************************************************************************
     Object dictionary
 *******************************************************************************/
-static OD_Min_ATTR_OD OD_entry_t OD_MinList[] = {
-    {0x1000, 0x01, ODT_VAR, &OD_MinObjs.o_1000_deviceType, NULL},
-    {0x1001, 0x01, ODT_VAR, &OD_MinObjs.o_1001_errorRegister, NULL},
-    {0x1003, 0x11, ODT_ARR, &OD_MinObjs.o_1003_pre_definedErrorField, NULL},
-    {0x1005, 0x01, ODT_VAR, &OD_MinObjs.o_1005_COB_ID_SYNCMessage, NULL},
-    {0x1006, 0x01, ODT_VAR, &OD_MinObjs.o_1006_communicationCyclePeriod, NULL},
-    {0x1007, 0x01, ODT_VAR, &OD_MinObjs.o_1007_synchronousWindowLength, NULL},
-    {0x1010, 0x05, ODT_ARR, &OD_MinObjs.o_1010_storeParameters, NULL},
-    {0x1011, 0x05, ODT_ARR, &OD_MinObjs.o_1011_restoreDefaultParameters, NULL},
-    {0x1012, 0x01, ODT_VAR, &OD_MinObjs.o_1012_COB_IDTimeStampObject, NULL},
-    {0x1014, 0x01, ODT_VAR, &OD_MinObjs.o_1014_COB_ID_EMCY, NULL},
-    {0x1015, 0x01, ODT_VAR, &OD_MinObjs.o_1015_inhibitTimeEMCY, NULL},
-    {0x1016, 0x09, ODT_ARR, &OD_MinObjs.o_1016_consumerHeartbeatTime, NULL},
-    {0x1017, 0x01, ODT_VAR, &OD_MinObjs.o_1017_producerHeartbeatTime, NULL},
-    {0x1018, 0x05, ODT_REC, &OD_MinObjs.o_1018_identity, NULL},
-    {0x1019, 0x01, ODT_VAR, &OD_MinObjs.o_1019_synchronousCounterOverflowValue, NULL},
-    {0x1200, 0x03, ODT_REC, &OD_MinObjs.o_1200_SDOServerParameter, NULL},
-    {0x1280, 0x04, ODT_REC, &OD_MinObjs.o_1280_SDOClientParameter, NULL},
-    {0x1400, 0x04, ODT_REC, &OD_MinObjs.o_1400_RPDOCommunicationParameter, NULL},
-    {0x1401, 0x04, ODT_REC, &OD_MinObjs.o_1401_RPDOCommunicationParameter, NULL},
-    {0x1402, 0x04, ODT_REC, &OD_MinObjs.o_1402_RPDOCommunicationParameter, NULL},
-    {0x1403, 0x04, ODT_REC, &OD_MinObjs.o_1403_RPDOCommunicationParameter, NULL},
-    {0x1600, 0x09, ODT_REC, &OD_MinObjs.o_1600_RPDOMappingParameter, NULL},
-    {0x1601, 0x09, ODT_REC, &OD_MinObjs.o_1601_RPDOMappingParameter, NULL},
-    {0x1602, 0x09, ODT_REC, &OD_MinObjs.o_1602_RPDOMappingParameter, NULL},
-    {0x1603, 0x09, ODT_REC, &OD_MinObjs.o_1603_RPDOMappingParameter, NULL},
-    {0x1800, 0x06, ODT_REC, &OD_MinObjs.o_1800_TPDOCommunicationParameter, NULL},
-    {0x1801, 0x06, ODT_REC, &OD_MinObjs.o_1801_TPDOCommunicationParameter, NULL},
-    {0x1802, 0x06, ODT_REC, &OD_MinObjs.o_1802_TPDOCommunicationParameter, NULL},
-    {0x1803, 0x06, ODT_REC, &OD_MinObjs.o_1803_TPDOCommunicationParameter, NULL},
-    {0x1A00, 0x09, ODT_REC, &OD_MinObjs.o_1A00_TPDOMappingParameter, NULL},
-    {0x1A01, 0x09, ODT_REC, &OD_MinObjs.o_1A01_TPDOMappingParameter, NULL},
-    {0x1A02, 0x09, ODT_REC, &OD_MinObjs.o_1A02_TPDOMappingParameter, NULL},
-    {0x1A03, 0x09, ODT_REC, &OD_MinObjs.o_1A03_TPDOMappingParameter, NULL},
-    {0x2000, 0x01, ODT_VAR, &OD_MinObjs.o_2000_OTACommand, NULL},
-    {0x2001, 0x01, ODT_VAR, &OD_MinObjs.o_2001_OTA_Status, NULL},
-    {0x2002, 0x01, ODT_VAR, &OD_MinObjs.o_2002_OTA_FileSize, NULL},
-    {0x2003, 0x01, ODT_VAR, &OD_MinObjs.o_2003_OTA_CRC, NULL},
-    {0x2004, 0x01, ODT_VAR, &OD_MinObjs.o_2004_OTA_OffsetBlockNumber, NULL},
-    {0x2005, 0x01, ODT_VAR, &OD_MinObjs.o_2005_OTA_SlotSelect, NULL},
-    {0x2006, 0x01, ODT_VAR, &OD_MinObjs.o_2006_OTA_LastError, NULL},
-    {0x2007, 0x01, ODT_VAR, &OD_MinObjs.o_2007_OTA_Progress, NULL},
-    {0x2008, 0x01, ODT_VAR, &OD_MinObjs.o_2008_OTA_MaxBlockSize, NULL},
-    {0x2009, 0x01, ODT_VAR, &OD_MinObjs.o_2009__0x2009, NULL},
-    {0x2010, 0x01, ODT_VAR, &OD_MinObjs.o_2010_OTA_DataBlock, NULL},
-    {0x2100, 0x06, ODT_ARR, &OD_MinObjs.o_2100_deviceParameters, NULL},
-    {0x2101, 0x06, ODT_ARR, &OD_MinObjs.o_2101_PID_Parameters, NULL},
-    {0x2110, 0x05, ODT_ARR, &OD_MinObjs.o_2110_calibrationData, NULL},
-    {0x6040, 0x01, ODT_VAR, &OD_MinObjs.o_6040_controlword, NULL},
-    {0x6041, 0x01, ODT_VAR, &OD_MinObjs.o_6041_statusword, NULL},
-    {0x6060, 0x01, ODT_VAR, &OD_MinObjs.o_6060_modesOfOperation, NULL},
-    {0x6061, 0x01, ODT_VAR, &OD_MinObjs.o_6061_modeOfOperationDisplay, NULL},
-    {0x606C, 0x01, ODT_VAR, &OD_MinObjs.o_606C_velocityActualValue, NULL},
-    {0x60FF, 0x01, ODT_VAR, &OD_MinObjs.o_60FF_targetVelocity, NULL},
+static OD_Min_20260503_ATTR_OD OD_entry_t OD_Min_20260503List[] = {
+    {0x1000, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_1000_deviceType, NULL},
+    {0x1001, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_1001_errorRegister, NULL},
+    {0x1003, 0x11, ODT_ARR, &OD_Min_20260503Objs.o_1003_pre_definedErrorField, NULL},
+    {0x1005, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_1005_COB_ID_SYNCMessage, NULL},
+    {0x1006, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_1006_communicationCyclePeriod, NULL},
+    {0x1007, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_1007_synchronousWindowLength, NULL},
+    {0x1010, 0x05, ODT_ARR, &OD_Min_20260503Objs.o_1010_storeParameters, NULL},
+    {0x1011, 0x05, ODT_ARR, &OD_Min_20260503Objs.o_1011_restoreDefaultParameters, NULL},
+    {0x1012, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_1012_COB_IDTimeStampObject, NULL},
+    {0x1014, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_1014_COB_ID_EMCY, NULL},
+    {0x1015, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_1015_inhibitTimeEMCY, NULL},
+    {0x1016, 0x09, ODT_ARR, &OD_Min_20260503Objs.o_1016_consumerHeartbeatTime, NULL},
+    {0x1017, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_1017_producerHeartbeatTime, NULL},
+    {0x1018, 0x05, ODT_REC, &OD_Min_20260503Objs.o_1018_identity, NULL},
+    {0x1019, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_1019_synchronousCounterOverflowValue, NULL},
+    {0x1200, 0x03, ODT_REC, &OD_Min_20260503Objs.o_1200_SDOServerParameter, NULL},
+    {0x1280, 0x04, ODT_REC, &OD_Min_20260503Objs.o_1280_SDOClientParameter, NULL},
+    {0x1400, 0x04, ODT_REC, &OD_Min_20260503Objs.o_1400_RPDOCommunicationParameter, NULL},
+    {0x1401, 0x04, ODT_REC, &OD_Min_20260503Objs.o_1401_RPDOCommunicationParameter, NULL},
+    {0x1402, 0x04, ODT_REC, &OD_Min_20260503Objs.o_1402_RPDOCommunicationParameter, NULL},
+    {0x1403, 0x04, ODT_REC, &OD_Min_20260503Objs.o_1403_RPDOCommunicationParameter, NULL},
+    {0x1600, 0x09, ODT_REC, &OD_Min_20260503Objs.o_1600_RPDOMappingParameter, NULL},
+    {0x1601, 0x09, ODT_REC, &OD_Min_20260503Objs.o_1601_RPDOMappingParameter, NULL},
+    {0x1602, 0x09, ODT_REC, &OD_Min_20260503Objs.o_1602_RPDOMappingParameter, NULL},
+    {0x1603, 0x09, ODT_REC, &OD_Min_20260503Objs.o_1603_RPDOMappingParameter, NULL},
+    {0x1800, 0x06, ODT_REC, &OD_Min_20260503Objs.o_1800_TPDOCommunicationParameter, NULL},
+    {0x1801, 0x06, ODT_REC, &OD_Min_20260503Objs.o_1801_TPDOCommunicationParameter, NULL},
+    {0x1802, 0x06, ODT_REC, &OD_Min_20260503Objs.o_1802_TPDOCommunicationParameter, NULL},
+    {0x1803, 0x06, ODT_REC, &OD_Min_20260503Objs.o_1803_TPDOCommunicationParameter, NULL},
+    {0x1A00, 0x09, ODT_REC, &OD_Min_20260503Objs.o_1A00_TPDOMappingParameter, NULL},
+    {0x1A01, 0x09, ODT_REC, &OD_Min_20260503Objs.o_1A01_TPDOMappingParameter, NULL},
+    {0x1A02, 0x09, ODT_REC, &OD_Min_20260503Objs.o_1A02_TPDOMappingParameter, NULL},
+    {0x1A03, 0x09, ODT_REC, &OD_Min_20260503Objs.o_1A03_TPDOMappingParameter, NULL},
+    {0x2000, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2000_OTACommand, NULL},
+    {0x2001, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2001_OTA_Status, NULL},
+    {0x2002, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2002_OTA_FileSize, NULL},
+    {0x2003, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2003_OTA_CRC, NULL},
+    {0x2004, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2004_OTA_ChunkSize, NULL},
+    {0x2005, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2005_OTA_Caps, NULL},
+    {0x2006, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2006_OTA_LastError, NULL},
+    {0x2007, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2007_OTA_Progress, NULL},
+    {0x2008, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2008_OTA_MaxBlockSize, NULL},
+    {0x2009, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2009__0x2009, NULL},
+    {0x200A, 0x03, ODT_REC, &OD_Min_20260503Objs.o_200A_OTA_ChunkCRC, NULL},
+    {0x2010, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_2010_OTA_DataBlock, NULL},
+    {0x2100, 0x06, ODT_ARR, &OD_Min_20260503Objs.o_2100_deviceParameters, NULL},
+    {0x2101, 0x06, ODT_ARR, &OD_Min_20260503Objs.o_2101_PID_Parameters, NULL},
+    {0x2110, 0x05, ODT_ARR, &OD_Min_20260503Objs.o_2110_calibrationData, NULL},
+    {0x6040, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_6040_controlword, NULL},
+    {0x6041, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_6041_statusword, NULL},
+    {0x6060, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_6060_modesOfOperation, NULL},
+    {0x6061, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_6061_modeOfOperationDisplay, NULL},
+    {0x606C, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_606C_velocityActualValue, NULL},
+    {0x60FF, 0x01, ODT_VAR, &OD_Min_20260503Objs.o_60FF_targetVelocity, NULL},
     {0x0000, 0x00, 0, NULL, NULL}
 };
 
-static OD_t _OD_Min = {
-    (sizeof(OD_MinList) / sizeof(OD_MinList[0])) - 1,
-    &OD_MinList[0]
+static OD_t _OD_Min_20260503 = {
+    (sizeof(OD_Min_20260503List) / sizeof(OD_Min_20260503List[0])) - 1,
+    &OD_Min_20260503List[0]
 };
 
-OD_t *OD_Min = &_OD_Min;
+OD_t *OD_Min_20260503 = &_OD_Min_20260503;
 
-/* CANopenNode default single-OD interface expects global `OD` from "OD.h".
- * Point it to our minimal dictionary, so modules using OD_ENTRY_* macros link.
- */
-OD_t *OD = &_OD_Min;
+/* CANopen default single-OD interface (OD.h / OD_alias_init). */
+OD_t *OD = &_OD_Min_20260503;

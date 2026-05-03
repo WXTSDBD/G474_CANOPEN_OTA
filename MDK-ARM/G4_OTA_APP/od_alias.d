@@ -7,4 +7,4 @@ g4_ota_app\od_alias.o: ../canopen_port/CO_driver_target.h
 g4_ota_app\od_alias.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
 g4_ota_app\od_alias.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
 g4_ota_app\od_alias.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
-g4_ota_app\od_alias.o: ..\canopen_port\OD_Min.h
+g4_ota_app\od_alias.o: ..\canopen_port\OD_Min_20260503.h

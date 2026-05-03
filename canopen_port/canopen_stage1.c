@@ -5,9 +5,12 @@
 #include "canopen_stage1.h"
 
 #include "301/CO_driver.h"
-#include "OD_Min.h"
+#include "OD_Min_20260503.h"
 #include "co_hw_handle.h"
+#include "can_driver.h"
 #include "can_driver_log.h"
+#include "co_diag.h"
+#include "od_ext_registry.h"
 #include "FreeRTOS.h"
 #include "task.h"
 
@@ -32,9 +35,41 @@ void OD_alias_init(void);
 #define NMT_CONTROL                                                                                                    \
     CO_NMT_STARTUP_TO_OPERATIONAL | CO_NMT_ERR_ON_ERR_REG | CO_ERR_REG_GENERIC_ERR | CO_ERR_REG_COMMUNICATION
 #define FIRST_HB_TIME_MS        500U
-#define SDO_SRV_TIMEOUT_TIME_MS 1000U
+#define SDO_SRV_TIMEOUT_TIME_MS 60000U
 #define SDO_CLI_TIMEOUT_TIME_MS 500U
 #define SDO_CLI_BLOCK           false
+
+#ifndef CANOPEN_STAGE1_CO_TD_CAP_MS
+/**
+ * 传给 CO_process 的 timeDifference_us 上限（ms）。过大时会一次性推高 SDO 内部超时计数，
+ * 易误触发 0x05040000；钳位可区分「调度 dt 毛刺」与真实长时间无帧。
+ */
+#define CANOPEN_STAGE1_CO_TD_CAP_MS 50U
+#endif
+
+volatile uint32_t co_diag_sdo_rx_busy_drop;
+volatile uint32_t co_diag_sdo_seg_req_total;
+volatile uint32_t co_diag_sdo_seg_rsp_total;
+volatile uint32_t co_diag_sdo_abort_total;
+volatile uint32_t co_diag_sdo_bad_dlc_drop;
+volatile uint32_t co_diag_last_co_td_us_raw;
+volatile uint32_t co_diag_last_co_td_us_applied;
+volatile uint32_t co_diag_co_td_clamp_total;
+
+static void co_diag_log_tick(void)
+{
+#if CAN_DRIVER_LOG_ENABLE
+    static uint32_t s_last_busy_drop;
+    uint32_t c = co_diag_sdo_rx_busy_drop;
+    if (c != s_last_busy_drop) {
+        can_driver_log_printf("[co][diag] SDO RX dropped (CANrxNew busy): +%lu total=%lu\r\n",
+                              (unsigned long)(c - s_last_busy_drop), (unsigned long)c);
+        s_last_busy_drop = c;
+    }
+#else
+    (void)co_diag_sdo_rx_busy_drop;
+#endif
+}
 
 static co_hw_handle_t s_hw;
 static CO_t *s_co;
@@ -48,10 +83,10 @@ static void apply_default_heartbeat_if_zero(void)
     if (s_co == NULL || s_co->NMT == NULL) {
         return;
     }
-    if (OD_Min_PERSIST_COMM.x1017_producerHeartbeatTime != 0U) {
+    if (OD_Min_20260503_PERSIST_COMM.x1017_producerHeartbeatTime != 0U) {
         return;
     }
-    OD_Min_PERSIST_COMM.x1017_producerHeartbeatTime = CANOPEN_HEARTBEAT_MS;
+    OD_Min_20260503_PERSIST_COMM.x1017_producerHeartbeatTime = CANOPEN_HEARTBEAT_MS;
     s_co->NMT->HBproducerTime_us = (uint32_t)CANOPEN_HEARTBEAT_MS * 1000U;
     if (s_co->NMT->HBproducerTimer > s_co->NMT->HBproducerTime_us) {
         s_co->NMT->HBproducerTimer = s_co->NMT->HBproducerTime_us;
@@ -119,10 +154,11 @@ void canopen_stage1_init(void)
     }
 
     {
-        CO_LSS_address_t lss_address = {.identity = {.vendorID = OD_Min_PERSIST_COMM.x1018_identity.vendor_ID,
-                                                     .productCode = OD_Min_PERSIST_COMM.x1018_identity.productCode,
-                                                     .revisionNumber = OD_Min_PERSIST_COMM.x1018_identity.revisionNumber,
-                                                     .serialNumber = OD_Min_PERSIST_COMM.x1018_identity.serialNumber}};
+        CO_LSS_address_t lss_address = {
+            .identity = {.vendorID = OD_Min_20260503_PERSIST_COMM.x1018_identity.vendor_ID,
+                         .productCode = OD_Min_20260503_PERSIST_COMM.x1018_identity.productCode,
+                         .revisionNumber = OD_Min_20260503_PERSIST_COMM.x1018_identity.revisionNumber,
+                         .serialNumber = OD_Min_20260503_PERSIST_COMM.x1018_identity.serialNumber}};
         err = CO_LSSinit(s_co, &lss_address, &s_pending_node_id, &s_pending_bitrate);
         if (err != CO_ERROR_NO) {
             if (s_logged_once == 0U) {
@@ -134,7 +170,8 @@ void canopen_stage1_init(void)
         }
     }
 
-    err = CO_CANopenInit(s_co, NULL, NULL, OD_Min, NULL, NMT_CONTROL, FIRST_HB_TIME_MS, SDO_SRV_TIMEOUT_TIME_MS,
+    err = CO_CANopenInit(s_co, NULL, NULL, OD_Min_20260503, NULL, NMT_CONTROL, FIRST_HB_TIME_MS,
+                         SDO_SRV_TIMEOUT_TIME_MS,
                          SDO_CLI_TIMEOUT_TIME_MS, SDO_CLI_BLOCK, s_pending_node_id, &err_info);
     if (err != CO_ERROR_NO && err != CO_ERROR_NODE_ID_UNCONFIGURED_LSS) {
         if (s_logged_once == 0U) {
@@ -145,7 +182,7 @@ void canopen_stage1_init(void)
         return;
     }
 
-    err = CO_CANopenInitPDO(s_co, s_co->em, OD_Min, s_pending_node_id, &err_info);
+    err = CO_CANopenInitPDO(s_co, s_co->em, OD_Min_20260503, s_pending_node_id, &err_info);
     if (err != CO_ERROR_NO && err != CO_ERROR_NODE_ID_UNCONFIGURED_LSS) {
         if (s_logged_once == 0U) {
             s_logged_once = 1U;
@@ -155,6 +192,9 @@ void canopen_stage1_init(void)
         return;
     }
 
+    /* Register OD extensions (dynamic callbacks), e.g. 0x2010 data block */
+    od_ext_registry_init(OD_Min_20260503);
+
     apply_default_heartbeat_if_zero();
 
     CO_CANsetNormalMode(s_co->CANmodule);
@@ -162,7 +202,7 @@ void canopen_stage1_init(void)
     if (s_logged_once == 0U) {
         s_logged_once = 1U;
         can_driver_log_printf("[co] stage1 init OK: port=%u node=%u hb=%u ms\r\n", (unsigned)s_hw.port,
-                              (unsigned)s_pending_node_id, (unsigned)OD_Min_PERSIST_COMM.x1017_producerHeartbeatTime);
+                              (unsigned)s_pending_node_id, (unsigned)OD_Min_20260503_PERSIST_COMM.x1017_producerHeartbeatTime);
     }
 }
 
@@ -171,23 +211,43 @@ void canopen_stage1_process(uint32_t timeDifference_us)
     if ((s_init_ok == 0U) || (s_co == NULL)) {
         return;
     }
-    if (timeDifference_us == 0U) {
-        timeDifference_us = 1000U;
+    uint32_t raw_us = timeDifference_us;
+    if (raw_us == 0U) {
+        raw_us = 1000U;
     }
 
-    (void)CO_process(s_co, false, timeDifference_us, NULL);
+    uint32_t cap_us = (uint32_t)CANOPEN_STAGE1_CO_TD_CAP_MS * 1000U;
+    if (cap_us == 0U) {
+        cap_us = raw_us;
+    }
+    uint32_t appl_us = raw_us;
+    if (raw_us > cap_us) {
+        appl_us = cap_us;
+        co_diag_co_td_clamp_total++;
+    }
+    co_diag_last_co_td_us_raw = raw_us;
+    co_diag_last_co_td_us_applied = appl_us;
+
+    (void)CO_process(s_co, false, appl_us, NULL);
 
 #if ((CO_CONFIG_SYNC) & CO_CONFIG_SYNC_ENABLE)
-    bool_t sync_was = CO_process_SYNC(s_co, timeDifference_us, NULL);
+    bool_t sync_was = CO_process_SYNC(s_co, appl_us, NULL);
 #else
     bool_t sync_was = false;
 #endif
 #if ((CO_CONFIG_PDO) & CO_CONFIG_RPDO_ENABLE)
-    CO_process_RPDO(s_co, sync_was, timeDifference_us, NULL);
+    CO_process_RPDO(s_co, sync_was, appl_us, NULL);
 #endif
 #if ((CO_CONFIG_PDO) & CO_CONFIG_TPDO_ENABLE)
-    CO_process_TPDO(s_co, sync_was, timeDifference_us, NULL);
+    CO_process_TPDO(s_co, sync_was, appl_us, NULL);
 #endif
+
+    /* Print OTA debug logs outside OD lock context */
+    od_ext_registry_log_tick();
+    if (od_ext_registry_ota_session_active() == 0U) {
+        can_driver_diag_service();
+        co_diag_log_tick();
+    }
 }
 
 CO_t *canopen_stage1_co(void)

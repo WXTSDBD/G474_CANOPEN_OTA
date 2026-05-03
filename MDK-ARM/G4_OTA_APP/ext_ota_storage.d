@@ -42,6 +42,8 @@ g4_ota_app\ext_ota_storage.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
 g4_ota_app\ext_ota_storage.o: ../Core/Inc/spi.h
 g4_ota_app\ext_ota_storage.o: ../Core/Inc/main.h
 g4_ota_app\ext_ota_storage.o: ..\ext_ota\ext_ota_layout.h
+g4_ota_app\ext_ota_storage.o: ..\ext_ota\ota_flash_trace.h
+g4_ota_app\ext_ota_storage.o: ..\ext_ota\spi_flash_bus.h
 g4_ota_app\ext_ota_storage.o: ../uart_log/uart_log.h
 g4_ota_app\ext_ota_storage.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdarg.h
 g4_ota_app\ext_ota_storage.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h

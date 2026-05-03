@@ -24,4 +24,16 @@ QueueHandle_t can_driver_app_rx_queue(void);
 /** FDCAN2 简易 NMT 主站周期发送 */
 void can_driver_app_co_master_tick(void);
 
+/** RX 线程喂入 CANopen 帧后，唤醒 FDCAN1_Send_Thread 尽快处理并回 ACK。 */
+void can_driver_app_kick_co_process(void);
+
+/** 记录 CAN_PORT_1 收到一帧（用于计算 RX->CO/ACK 延迟）。 */
+void can_driver_app_trace_rx_port1(uint32_t can_id);
+
+/** 记录 FDCAN1_Send_Thread 进入 canopen_stage1_process 时刻。 */
+void can_driver_app_trace_co_process_enter(void);
+
+/** 记录 0x58x SDO 应答发送时刻。 */
+void can_driver_app_trace_sdo_tx(uint32_t can_id, uint8_t cs);
+
 #endif

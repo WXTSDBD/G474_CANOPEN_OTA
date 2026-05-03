@@ -1,0 +1,15 @@
+g4_ota_app\spi_flash_bus.o: ..\ext_ota\spi_flash_bus.c
+g4_ota_app\spi_flash_bus.o: ..\ext_ota\spi_flash_bus.h
+g4_ota_app\spi_flash_bus.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
+g4_ota_app\spi_flash_bus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
+g4_ota_app\spi_flash_bus.o: D:\keil5\ARM\ARMCC\Bin\..\include\stddef.h
+g4_ota_app\spi_flash_bus.o: ../Core/Inc/FreeRTOSConfig.h
+g4_ota_app\spi_flash_bus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
+g4_ota_app\spi_flash_bus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
+g4_ota_app\spi_flash_bus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
+g4_ota_app\spi_flash_bus.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
+g4_ota_app\spi_flash_bus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
+g4_ota_app\spi_flash_bus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
+g4_ota_app\spi_flash_bus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
+g4_ota_app\spi_flash_bus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
+g4_ota_app\spi_flash_bus.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h

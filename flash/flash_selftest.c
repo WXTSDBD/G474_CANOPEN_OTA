@@ -2,8 +2,11 @@
  * flash_selftest.c — 固定地址 Hello 串测试 + 指定扇区反复擦写校验，LED 指示阶段。
  */
 #include "flash_selftest.h"
+
 #include "board_led.h"
+#include "spi_flash_bus.h"
 #include "uart_log.h"
+
 #include <string.h>
 
 #define STRESS_SECTOR   1
@@ -33,11 +36,16 @@ void FlashSelfTest_Run(W25QXX_Handle *hflash)
     uint8_t sample8[LOG_HEX8_N];
     uint32_t test_addr = 0x000000; // 绝对地址 0 扇区开头
 
+    spi_flash_bus_lock();
     LOGI("[flash_self] start abs=0x%08lX SR=0x%02X id=0x%04X\r\n", (unsigned long)test_addr,
          (unsigned)W25QXX_ReadSR(hflash), (unsigned)hflash->flash_id);
 
     BoardLed_On(BOARD_LED_PIN_14);
-    W25QXX_Erase_Sector(hflash, test_addr / 4096);
+    if (W25QXX_Erase_Sector(hflash, test_addr / 4096) != W25QXX_OK) {
+        LOGI("[flash_self] FAIL erase hello SR=0x%02X\r\n", (unsigned)W25QXX_ReadSR(hflash));
+        spi_flash_bus_unlock();
+        BoardLed_Panic_Chase_Forever();
+    }
     BoardLed_Off(BOARD_LED_PIN_14);
     BoardLed_Blink(BOARD_LED_PIN_14, 2, 200);
 
@@ -45,7 +53,11 @@ void FlashSelfTest_Run(W25QXX_Handle *hflash)
     flash_self_log_hex8("[flash_self] post_erase0:", sample8);
 
     BoardLed_On(BOARD_LED_PIN_15);
-    W25QXX_Write(hflash, write_buf, test_addr, sizeof(write_buf));
+    if (W25QXX_Write(hflash, write_buf, test_addr, sizeof(write_buf)) != W25QXX_OK) {
+        LOGI("[flash_self] FAIL write hello SR=0x%02X\r\n", (unsigned)W25QXX_ReadSR(hflash));
+        spi_flash_bus_unlock();
+        BoardLed_Panic_Chase_Forever();
+    }
     BoardLed_Off(BOARD_LED_PIN_15);
     BoardLed_Blink(BOARD_LED_PIN_15, 2, 200);
 
@@ -63,6 +75,7 @@ void FlashSelfTest_Run(W25QXX_Handle *hflash)
         LOGI("[flash_self] FAIL hello cmp SR=0x%02X\r\n", (unsigned)W25QXX_ReadSR(hflash));
         flash_self_log_hex8("[flash_self] exp:", write_buf);
         flash_self_log_hex8("[flash_self] got:", read_buf);
+        spi_flash_bus_unlock();
         BoardLed_Panic_Chase_Forever();
     }
 
@@ -81,7 +94,12 @@ void FlashSelfTest_Run(W25QXX_Handle *hflash)
         loop_cnt++;
 
         BoardLed_On(BOARD_LED_PIN_14);
-        W25QXX_Erase_Sector(hflash, STRESS_SECTOR);
+        if (W25QXX_Erase_Sector(hflash, STRESS_SECTOR) != W25QXX_OK) {
+            LOGI("[flash_self] FAIL erase stress loop=%lu SR=0x%02X\r\n", (unsigned long)loop_cnt,
+                 (unsigned)W25QXX_ReadSR(hflash));
+            spi_flash_bus_unlock();
+            BoardLed_Panic_Chase_Forever();
+        }
         BoardLed_Off(BOARD_LED_PIN_14);
 
         W25QXX_Read(hflash, s_stress_read, STRESS_ADDR, 16);
@@ -90,13 +108,19 @@ void FlashSelfTest_Run(W25QXX_Handle *hflash)
                 LOGI("[flash_self] FAIL post_erase stress loop=%lu i=%d SR=0x%02X\r\n", (unsigned long)loop_cnt, i,
                      (unsigned)W25QXX_ReadSR(hflash));
                 flash_self_log_hex8("[flash_self] head16 as 8:", s_stress_read);
+                spi_flash_bus_unlock();
                 BoardLed_Panic_Chase_Forever();
             }
         }
         BoardLed_Blink(BOARD_LED_PIN_14, 1, 100);
 
         BoardLed_On(BOARD_LED_PIN_15);
-        W25QXX_Write(hflash, s_stress_write, STRESS_ADDR, TEST_SIZE);
+        if (W25QXX_Write(hflash, s_stress_write, STRESS_ADDR, TEST_SIZE) != W25QXX_OK) {
+            LOGI("[flash_self] FAIL write stress loop=%lu SR=0x%02X\r\n", (unsigned long)loop_cnt,
+                 (unsigned)W25QXX_ReadSR(hflash));
+            spi_flash_bus_unlock();
+            BoardLed_Panic_Chase_Forever();
+        }
         BoardLed_Off(BOARD_LED_PIN_15);
 
         BoardLed_On(BOARD_LED_PIN_13 | BOARD_LED_PIN_15);
@@ -108,6 +132,7 @@ void FlashSelfTest_Run(W25QXX_Handle *hflash)
                  (unsigned)W25QXX_ReadSR(hflash));
             flash_self_log_hex8("[flash_self] exp:", s_stress_write);
             flash_self_log_hex8("[flash_self] got:", s_stress_read);
+            spi_flash_bus_unlock();
             BoardLed_Panic_Chase_Forever();
         }
 
@@ -121,6 +146,8 @@ void FlashSelfTest_Run(W25QXX_Handle *hflash)
     }
 
     LOGI("[flash_self] stress done OK\r\n");
+
+    spi_flash_bus_unlock();
 
     BoardLed_On(BOARD_LED_MASK_ALL);
     HAL_Delay(2000);

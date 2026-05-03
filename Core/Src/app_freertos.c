@@ -100,15 +100,15 @@ void MX_FREERTOS_Init(void) {
   defaultTaskHandle = osThreadCreate(osThread(defaultTask), NULL);
 
   /* definition and creation of OTA_TASK */
-  osThreadDef(OTA_TASK, OTA_Task_Entry, osPriorityIdle, 0, 256);
+  osThreadDef(OTA_TASK, OTA_Task_Entry, osPriorityIdle, 0, 1024);
   OTA_TASKHandle = osThreadCreate(osThread(OTA_TASK), NULL);
 
   /* definition and creation of FDCAN1_Send */
-  osThreadDef(FDCAN1_Send, FDCAN1_Send_Thread, osPriorityIdle, 0, 128);
+  osThreadDef(FDCAN1_Send, FDCAN1_Send_Thread, osPriorityHigh, 0, 512);
   FDCAN1_SendHandle = osThreadCreate(osThread(FDCAN1_Send), NULL);
 
   /* definition and creation of FDCAN1_Recieve */
-  osThreadDef(FDCAN1_Recieve, FDCAN1_Recieve_Thread, osPriorityIdle, 0, 128);
+  osThreadDef(FDCAN1_Recieve, FDCAN1_Recieve_Thread, osPriorityNormal, 0, 512);
   FDCAN1_RecieveHandle = osThreadCreate(osThread(FDCAN1_Recieve), NULL);
 
   /* definition and creation of FDCAN2_Send */

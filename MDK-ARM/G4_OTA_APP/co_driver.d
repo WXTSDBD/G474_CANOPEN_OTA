@@ -8,5 +8,17 @@ g4_ota_app\co_driver.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
 g4_ota_app\co_driver.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
 g4_ota_app\co_driver.o: ../can_driver/can_service.h
 g4_ota_app\co_driver.o: ../can_driver/can_types.h
+g4_ota_app\co_driver.o: ..\canopen_port\co_diag.h
 g4_ota_app\co_driver.o: ..\canopen_port\co_hw_handle.h
+g4_ota_app\co_driver.o: ../can_driver/can_driver_app.h
+g4_ota_app\co_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
+g4_ota_app\co_driver.o: ../Core/Inc/FreeRTOSConfig.h
+g4_ota_app\co_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
+g4_ota_app\co_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h
+g4_ota_app\co_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/deprecated_definitions.h
+g4_ota_app\co_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F/portmacro.h
+g4_ota_app\co_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
+g4_ota_app\co_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
+g4_ota_app\co_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
+g4_ota_app\co_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
 g4_ota_app\co_driver.o: ..\canopen_port\canopen_rx_bridge.h

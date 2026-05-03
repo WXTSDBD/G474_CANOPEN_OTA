@@ -43,6 +43,8 @@ g4_ota_app\can_driver.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_
 g4_ota_app\can_driver.o: ..\can_driver\can_driver_debug.h
 g4_ota_app\can_driver.o: D:\keil5\ARM\ARMCC\Bin\..\include\string.h
 g4_ota_app\can_driver.o: ..\can_driver\can_driver_log.h
+g4_ota_app\can_driver.o: ..\can_driver\co_dwt_trace.h
+g4_ota_app\can_driver.o: ../canopen_port/co_diag.h
 g4_ota_app\can_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 g4_ota_app\can_driver.o: ../Core/Inc/FreeRTOSConfig.h
 g4_ota_app\can_driver.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h

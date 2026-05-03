@@ -4,9 +4,14 @@
 #include "301/CO_driver.h"
 #include <string.h>
 #include "can_service.h"
+#include "co_diag.h"
 #include "co_hw_handle.h"
+#include "can_driver_app.h"
 #include "can_types.h"
 #include "canopen_rx_bridge.h"
+
+volatile uint32_t co_diag_co_cansend_bufferfull;
+volatile uint32_t co_diag_co_cansend_hwfail;
 
 /* 从 CANmodule 取出板级端口绑定 */
 static co_hw_handle_t *co_hw(CO_CANmodule_t *CANmodule)
@@ -36,6 +41,7 @@ static int co_tx_to_frame(const CO_CANtx_t *buffer, can_frame_t *frame)
 
     frame->id = id;
     frame->dlc = dlc;
+    frame->fd_format = 0U;
     memcpy(frame->data, buffer->data, 8U);
     return 0;
 }
@@ -175,6 +181,7 @@ CO_ReturnError_t CO_CANsend(CO_CANmodule_t *CANmodule, CO_CANtx_t *buffer)
         if (!CANmodule->firstCANtxMessage) {
             CANmodule->CANerrorStatus |= CO_CAN_ERRTX_OVERFLOW;
         }
+        co_diag_co_cansend_bufferfull++;
         return CO_ERROR_TX_OVERFLOW;
     }
 
@@ -184,6 +191,12 @@ CO_ReturnError_t CO_CANsend(CO_CANmodule_t *CANmodule, CO_CANtx_t *buffer)
     if (co_try_hw_send(CANmodule, buffer) != 0) {
         CANmodule->CANerrorStatus |= CO_CAN_ERRTX_OVERFLOW;
         err = CO_ERROR_TX_OVERFLOW;
+        co_diag_co_cansend_hwfail++;
+    } else {
+        uint32_t can_id = buffer->ident & 0x07FFU;
+        if ((can_id >= 0x580U) && (can_id <= 0x5FFU)) {
+            can_driver_app_trace_sdo_tx(can_id, buffer->data[0]);
+        }
     }
 
     CO_UNLOCK_CAN_SEND(CANmodule);

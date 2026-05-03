@@ -4,6 +4,7 @@
 #include "app_meta.h"
 #include "app_uart_trigger.h"
 #include "app_uart_dispatch_service.h"
+#include "od_ext_registry.h"
 #include "board_led.h"
 #include "product_config.h"
 #include "w25qxx.h"
@@ -98,6 +99,7 @@ void OTA_Task_Entry(void const * argument)
 	  cnt = 0;  // 计数复位
 
 	  }
+	od_ext_registry_ota_flash_poll();
 	app_service_poll();
     osDelay(1);  // 任务延时 1 tick，避免空转占满 CPU
   }

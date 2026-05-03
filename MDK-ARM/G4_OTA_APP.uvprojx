@@ -871,6 +871,11 @@
               <FilePath>..\OTA_APP\ota_stage_service.c</FilePath>
             </File>
             <File>
+              <FileName>ota_stage_erase.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\OTA_APP\ota_stage_erase.c</FilePath>
+            </File>
+            <File>
               <FileName>app_uart_dispatch_service.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\OTA_APP\app_uart_dispatch_service.c</FilePath>
@@ -1538,6 +1543,11 @@
               <FileType>1</FileType>
               <FilePath>..\ext_ota\ext_ota_storage.c</FilePath>
             </File>
+            <File>
+              <FileName>spi_flash_bus.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\ext_ota\spi_flash_bus.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -1557,6 +1567,11 @@
               <FileName>can_driver_app.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\can_driver\can_driver_app.c</FilePath>
+            </File>
+            <File>
+              <FileName>co_dwt_trace.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\can_driver\co_dwt_trace.c</FilePath>
             </File>
             <File>
               <FileName>can_driver_debug.c</FileName>
@@ -1599,9 +1614,14 @@
               <FilePath>..\canopen_port\OD_alias.c</FilePath>
             </File>
             <File>
-              <FileName>OD_Min.c</FileName>
+              <FileName>OD_Min_20260503.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\canopen_port\OD_Min.c</FilePath>
+              <FilePath>..\canopen_port\OD_Min_20260503.c</FilePath>
+            </File>
+            <File>
+              <FileName>od_ext_registry.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\canopen_port\od_ext_registry.c</FilePath>
             </File>
             <File>
               <FileName>canopen_stage1.c</FileName>

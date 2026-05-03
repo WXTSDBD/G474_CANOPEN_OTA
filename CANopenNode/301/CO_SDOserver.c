@@ -20,6 +20,9 @@
 
 #include <string.h>
 
+#include "co_diag.h"
+#include "can_driver_log.h"
+#include "od_ext_registry.h"
 #include "301/CO_SDOserver.h"
 #include "301/crc16-ccitt.h"
 
@@ -60,6 +63,14 @@ CO_SDO_receive(void* object, void* msg) {
             SDO->state = CO_SDO_ST_IDLE;
         } else if (CO_FLAG_READ(SDO->CANrxNew)) {
             /* ignore message if previous message was not processed yet */
+            co_diag_sdo_rx_busy_drop++;
+#if CAN_DRIVER_LOG_ENABLE
+            if (od_ext_registry_ota_session_active() == 0U) {
+                can_driver_log_printf("[co][sdo] drop busy idx=0x%04X sub=%u cs=0x%02X total=%lu\r\n", (unsigned)SDO->index,
+                                      (unsigned)SDO->subIndex, (unsigned)data[0],
+                                      (unsigned long)co_diag_sdo_rx_busy_drop);
+            }
+#endif
         }
 #if ((CO_CONFIG_SDO_SRV)&CO_CONFIG_SDO_SRV_BLOCK) != 0
         else if (SDO->state == CO_SDO_ST_UPLOAD_BLK_END_CRSP && data[0] == 0xA1) {
@@ -139,6 +150,14 @@ CO_SDO_receive(void* object, void* msg) {
             }
 #endif
         }
+    } else {
+        co_diag_sdo_bad_dlc_drop++;
+#if CAN_DRIVER_LOG_ENABLE
+        if (od_ext_registry_ota_session_active() == 0U) {
+            can_driver_log_printf("[co][sdo] drop bad_dlc dlc=%u total=%lu\r\n", (unsigned)DLC,
+                                  (unsigned long)co_diag_sdo_bad_dlc_drop);
+        }
+#endif
     }
 }
 
@@ -417,19 +436,27 @@ validateAndWriteToOD(CO_SDOserver_t* SDO, CO_SDO_abortCode_t* abortCode, uint8_t
 
         /* If dataType is string, then size of data downloaded may be shorter than size of the
          * OD data buffer. If so, add two zero bytes to terminate (unicode) string. Shorten
-         * also OD data size, (temporary, send information about EOF into OD_IO.write) */
+         * also OD data size, (temporary, send information about EOF into OD_IO.write).
+         *
+         * Project note: 0x2010 is used as a binary OTA data block. It uses ODA_STR to allow
+         * shorter-than-max downloads, but it must NOT get implicit NUL termination bytes.
+         * For 0x2010, keep dataLength = sizeTran without appending zeros. */
         if (((SDO->OD_IO.stream.attribute & (OD_attr_t)ODA_STR) != 0U)
-            && ((sizeInOd == 0U) || (SDO->sizeTran < sizeInOd))
-            && ((SDO->bufOffsetWr + 2U) <= CO_CONFIG_SDO_SRV_BUFFER_SIZE)) {
-            SDO->buf[SDO->bufOffsetWr] = 0;
-            SDO->bufOffsetWr++;
-            SDO->sizeTran++;
-            if ((sizeInOd == 0U) || (SDO->sizeTran < sizeInOd)) {
+            && ((sizeInOd == 0U) || (SDO->sizeTran < sizeInOd))) {
+            if (SDO->OD_IO.stream.index == 0x2010U) {
+                SDO->OD_IO.stream.dataLength = SDO->sizeTran;
+            } else if ((SDO->bufOffsetWr + 2U) <= CO_CONFIG_SDO_SRV_BUFFER_SIZE) {
                 SDO->buf[SDO->bufOffsetWr] = 0;
                 SDO->bufOffsetWr++;
                 SDO->sizeTran++;
+                if ((sizeInOd == 0U) || (SDO->sizeTran < sizeInOd)) {
+                    SDO->buf[SDO->bufOffsetWr] = 0;
+                    SDO->bufOffsetWr++;
+                    SDO->sizeTran++;
+                }
+                SDO->OD_IO.stream.dataLength = SDO->sizeTran;
+            } else { /* MISRA C 2004 14.10 */
             }
-            SDO->OD_IO.stream.dataLength = SDO->sizeTran;
         }
         /* Indicate OD data size, if not indicated. Can be used for EOF check. */
         else if (sizeInOd == 0U) {
@@ -802,6 +829,7 @@ CO_SDOserver_process(CO_SDOserver_t* SDO, bool_t NMTisPreOrOperational, uint32_t
 #if ((CO_CONFIG_SDO_SRV)&CO_CONFIG_SDO_SRV_SEGMENTED) != 0
                 case CO_SDO_ST_DOWNLOAD_SEGMENT_REQ: {
                     if ((SDO->CANrxData[0] & 0xE0U) == 0x00U) {
+                        co_diag_sdo_seg_req_total++;
                         SDO->finished = (SDO->CANrxData[0] & 0x01U) != 0U;
 
                         /* verify and alternate toggle bit */
@@ -1159,6 +1187,18 @@ CO_SDOserver_process(CO_SDOserver_t* SDO, bool_t NMTisPreOrOperational, uint32_t
 
                 /* reset timeout timer and send message */
                 SDO->timeoutTimer = 0;
+                co_diag_sdo_seg_rsp_total++;
+#if CAN_DRIVER_LOG_ENABLE
+                if (od_ext_registry_ota_session_active() == 0U) {
+                    if ((co_diag_sdo_seg_rsp_total <= 8U) || ((co_diag_sdo_seg_rsp_total % 32U) == 0U)
+                        || SDO->finished) {
+                        can_driver_log_printf("[co][sdo] seg_ack idx=0x%04X sub=%u cs=0x%02X req=%lu rsp=%lu fin=%u\r\n",
+                                              (unsigned)SDO->index, (unsigned)SDO->subIndex,
+                                              (unsigned)SDO->CANtxBuff->data[0], (unsigned long)co_diag_sdo_seg_req_total,
+                                              (unsigned long)co_diag_sdo_seg_rsp_total, (unsigned)SDO->finished);
+                    }
+                }
+#endif
                 (void)CO_CANsend(SDO->CANdevTx, SDO->CANtxBuff);
                 if (SDO->finished) {
                     SDO->state = CO_SDO_ST_IDLE;
@@ -1495,7 +1535,18 @@ CO_SDOserver_process(CO_SDOserver_t* SDO, bool_t NMTisPreOrOperational, uint32_t
 
     if (ret == CO_SDO_RT_waitingResponse) {
         if (SDO->state == CO_SDO_ST_ABORT) {
+            co_diag_sdo_abort_total++;
             uint32_t code = CO_SWAP_32((uint32_t)abortCode);
+#if CAN_DRIVER_LOG_ENABLE
+            can_driver_log_printf(
+                "[co][sdo] abort tick=%lu idx=0x%04X sub=%u code=0x%08lX req=%lu rsp=%lu "
+                "busy=%lu bad_dlc=%lu td_raw_us=%lu td_app_us=%lu clamp=%lu\r\n",
+                (unsigned long)HAL_GetTick(), (unsigned)SDO->index, (unsigned)SDO->subIndex,
+                (unsigned long)abortCode, (unsigned long)co_diag_sdo_seg_req_total,
+                (unsigned long)co_diag_sdo_seg_rsp_total, (unsigned long)co_diag_sdo_rx_busy_drop,
+                (unsigned long)co_diag_sdo_bad_dlc_drop, (unsigned long)co_diag_last_co_td_us_raw,
+                (unsigned long)co_diag_last_co_td_us_applied, (unsigned long)co_diag_co_td_clamp_total);
+#endif
             /* Send SDO abort message */
             SDO->CANtxBuff->data[0] = 0x80;
             SDO->CANtxBuff->data[1] = (uint8_t)SDO->index;

@@ -56,6 +56,7 @@ g4_ota_app\can_driver_app.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_u
 g4_ota_app\can_driver_app.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
 g4_ota_app\can_driver_app.o: ..\can_driver\can_driver_debug.h
 g4_ota_app\can_driver_app.o: ..\can_driver\can_driver_log.h
+g4_ota_app\can_driver_app.o: ..\can_driver\co_dwt_trace.h
 g4_ota_app\can_driver_app.o: ..\can_driver\can_service.h
 g4_ota_app\can_driver_app.o: ../canopen_port/canopen_stage1.h
 g4_ota_app\can_driver_app.o: ../CANopenNode/CANopen.h
@@ -83,6 +84,7 @@ g4_ota_app\can_driver_app.o: ../CANopenNode/305/CO_LSS.h
 g4_ota_app\can_driver_app.o: ../CANopenNode/305/CO_LSSmaster.h
 g4_ota_app\can_driver_app.o: ../CANopenNode/309/CO_gateway_ascii.h
 g4_ota_app\can_driver_app.o: ../CANopenNode/extra/CO_trace.h
+g4_ota_app\can_driver_app.o: ../canopen_port/od_ext_registry.h
 g4_ota_app\can_driver_app.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 g4_ota_app\can_driver_app.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
 g4_ota_app\can_driver_app.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h

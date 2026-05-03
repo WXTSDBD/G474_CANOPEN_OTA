@@ -33,6 +33,14 @@
 #ifndef CO_CONFIG_SDO_SRV_BUFFER_SIZE
 #define CO_CONFIG_SDO_SRV_BUFFER_SIZE 32U
 #endif
+/* Project override:
+ * Increase SDO server internal buffer for OTA data transfers (0x2010).
+ * If left at 32 bytes, segmented downloads will abort around 28B with 0x06070012.
+ * 1024 also satisfies CANopenNode requirement for enabling SDO block transfer (>= 900).
+ */
+#ifndef CO_CONFIG_SDO_SRV_BUFFER_SIZE
+#define CO_CONFIG_SDO_SRV_BUFFER_SIZE 1024U
+#endif
 
 #ifdef __cplusplus
 extern "C" {

@@ -27,10 +27,12 @@ g4_ota_app\canopen_stage1.o: ../CANopenNode/305/CO_LSS.h
 g4_ota_app\canopen_stage1.o: ../CANopenNode/305/CO_LSSmaster.h
 g4_ota_app\canopen_stage1.o: ../CANopenNode/309/CO_gateway_ascii.h
 g4_ota_app\canopen_stage1.o: ../CANopenNode/extra/CO_trace.h
-g4_ota_app\canopen_stage1.o: ..\canopen_port\OD_Min.h
+g4_ota_app\canopen_stage1.o: ..\canopen_port\OD_Min_20260503.h
 g4_ota_app\canopen_stage1.o: ..\canopen_port\co_hw_handle.h
 g4_ota_app\canopen_stage1.o: ../can_driver/can_types.h
-g4_ota_app\canopen_stage1.o: ../can_driver/can_driver_log.h
+g4_ota_app\canopen_stage1.o: ../can_driver/can_driver.h
+g4_ota_app\canopen_stage1.o: ../Core/Inc/fdcan.h
+g4_ota_app\canopen_stage1.o: ../Core/Inc/main.h
 g4_ota_app\canopen_stage1.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h
 g4_ota_app\canopen_stage1.o: ../Core/Inc/stm32g4xx_hal_conf.h
 g4_ota_app\canopen_stage1.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_rcc.h
@@ -66,6 +68,10 @@ g4_ota_app\canopen_stage1.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_t
 g4_ota_app\canopen_stage1.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_tim_ex.h
 g4_ota_app\canopen_stage1.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart.h
 g4_ota_app\canopen_stage1.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal_uart_ex.h
+g4_ota_app\canopen_stage1.o: ../can_driver/can_driver_debug.h
+g4_ota_app\canopen_stage1.o: ../can_driver/can_driver_log.h
+g4_ota_app\canopen_stage1.o: ..\canopen_port\co_diag.h
+g4_ota_app\canopen_stage1.o: ..\canopen_port\od_ext_registry.h
 g4_ota_app\canopen_stage1.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 g4_ota_app\canopen_stage1.o: ../Core/Inc/FreeRTOSConfig.h
 g4_ota_app\canopen_stage1.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h

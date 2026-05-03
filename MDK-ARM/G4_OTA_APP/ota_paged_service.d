@@ -46,6 +46,7 @@ g4_ota_app\ota_paged_service.o: ../Core/Inc/spi.h
 g4_ota_app\ota_paged_service.o: ../Core/Inc/main.h
 g4_ota_app\ota_paged_service.o: ../ext_ota/ext_ota_layout.h
 g4_ota_app\ota_paged_service.o: ..\OTA_APP\ota_stage_service.h
+g4_ota_app\ota_paged_service.o: ..\OTA_APP\ota_stage_erase.h
 g4_ota_app\ota_paged_service.o: ../uart_log/uart_log.h
 g4_ota_app\ota_paged_service.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdarg.h
 g4_ota_app\ota_paged_service.o: ../uart_log/uart_out.h

@@ -11,10 +11,10 @@
 #include "ext_ota_storage.h"
 #include "ext_ota_layout.h"
 #include "ota_stage_service.h"
+#include "ota_stage_erase.h"
 #include "uart_log.h"
 #include "uart_out.h"
 #include "crc.h"
-#include "w25qxx.h"
 #include "usart.h"
 #include "stm32g4xx_hal.h"
 #include "cmsis_os.h"
@@ -25,7 +25,6 @@
 
 #define OTA_PAGE_SIZE      (512U)
 #define OTA_PAGE_CRC_SIZE  (4U)
-#define OTA_W25_SECTOR_SZ  (4096U)
 
 #define OTA_RX_TIMEOUT_MS  (60000U)
 
@@ -47,8 +46,6 @@ static uint32_t s_bytes_written;
 
 static ota_stage_plan_t s_stage;
 
-static uint32_t s_erase_sector_total;
-static uint32_t s_erase_sector_idx;
 static uint32_t s_erase_t0;
 
 static uint32_t s_last_rx_tick;
@@ -130,8 +127,6 @@ void ota_paged_service_begin(void)
     s_page_idx = 0U;
     s_bytes_written = 0U;
 
-    s_erase_sector_total = 0U;
-    s_erase_sector_idx = 0U;
     s_erase_t0 = 0U;
 
     s_last_rx_tick = HAL_GetTick();
@@ -207,12 +202,10 @@ void ota_paged_service_feed_byte(uint8_t b)
                 return;
             }
 
-            /* Erase only needed sectors for bin_len. */
-            s_erase_sector_total = (s_total_len + OTA_W25_SECTOR_SZ - 1U) / OTA_W25_SECTOR_SZ;
-            s_erase_sector_idx = 0U;
+            ota_stage_erase_begin(&s_stage);
             s_erase_t0 = HAL_GetTick();
             OTA_LOG("[app_ota] paged: ERASE slot%u sectors=%lu (len=%lu)\r\n", (unsigned)s_stage.slot,
-                    (unsigned long)s_erase_sector_total, (unsigned long)s_total_len);
+                    (unsigned long)ota_stage_erase_sector_total(), (unsigned long)s_total_len);
             s_state = OTA_PAGED_ERASE;
         }
         break;
@@ -275,7 +268,14 @@ void ota_paged_service_poll(void)
 
     switch (s_state) {
     case OTA_PAGED_ERASE: {
-        if (s_erase_sector_idx >= s_erase_sector_total) {
+        int er_st = ota_stage_erase_poll();
+        if (er_st < 0) {
+            OTA_LOG("[app_ota] paged: erase SPI FAIL -> NACK\r\n");
+            tx_u8(OTA_PAGED_NACK);
+            s_state = OTA_PAGED_FAIL;
+            return;
+        }
+        if (er_st > 0) {
             uint32_t dt = HAL_GetTick() - s_erase_t0;
             OTA_LOG("[app_ota] paged: erase done dt=%lu ms -> first ACK\r\n", (unsigned long)dt);
             tx_u8(OTA_PAGED_ACK);
@@ -284,16 +284,10 @@ void ota_paged_service_poll(void)
             return;
         }
 
-        /* Erase one sector per poll to keep system responsive. */
-        uint32_t base = ext_ota_slot_base(s_stage.slot);
-        uint32_t abs = base + s_erase_sector_idx * OTA_W25_SECTOR_SZ;
-        uint32_t sec = abs / OTA_W25_SECTOR_SZ;
-        W25QXX_Erase_Sector(&hflash, sec);
-        s_erase_sector_idx++;
-
-        if ((s_erase_sector_idx % 16U) == 0U || s_erase_sector_idx == s_erase_sector_total) {
-            OTA_LOG("[app_ota] paged: erase %lu/%lu\r\n", (unsigned long)s_erase_sector_idx,
-                    (unsigned long)s_erase_sector_total);
+        uint32_t idx = ota_stage_erase_erased_count();
+        uint32_t total = ota_stage_erase_sector_total();
+        if ((idx % 16U) == 0U || idx == total) {
+            OTA_LOG("[app_ota] paged: erase %lu/%lu\r\n", (unsigned long)idx, (unsigned long)total);
         }
         break;
     }

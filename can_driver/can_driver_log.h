@@ -4,12 +4,18 @@
 #include "can_types.h"
 #include "stm32g4xx_hal.h"
 
+#ifndef CAN_DRIVER_LOG_ENABLE
+#define CAN_DRIVER_LOG_ENABLE  1
+#endif
+
 #ifndef CAN_DRIVER_LOG_RX
-#define CAN_DRIVER_LOG_RX  1
+/** 默认关：逐帧 UART 易拖慢 RX 与 CO_process；排查总线时再改为 1 */
+#define CAN_DRIVER_LOG_RX  0
 #endif
 
 #ifndef CAN_DRIVER_LOG_PRINTF_BUFFER
-#define CAN_DRIVER_LOG_PRINTF_BUFFER  128U
+/** snap/abort 行长；过小易截断（曾见 SDO_* 与 [fdcan] 粘在一行） */
+#define CAN_DRIVER_LOG_PRINTF_BUFFER  256U
 #endif
 
 #ifndef CAN_DRIVER_LOG_UART_TIMEOUT_MS
