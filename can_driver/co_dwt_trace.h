@@ -4,12 +4,13 @@
 #include <stdint.h>
 
 #ifndef CO_DWT_TRACE_ENABLE
-#define CO_DWT_TRACE_ENABLE 1
+/** 默认关：与 CAN_DRIVER_LOG_ENABLE 配合减少串口负载；需要 SDO 延迟剖析时再改为 1 */
+#define CO_DWT_TRACE_ENABLE 0
 #endif
 
 #ifndef CO_OTA_SEG_UART_LOG_ENABLE
 /** 方法 B：OTA 期间每个 SDO 应答写入 TX FIFO 后打一行 CYCCNT（依赖 CAN_DRIVER_LOG_ENABLE） */
-#define CO_OTA_SEG_UART_LOG_ENABLE 1
+#define CO_OTA_SEG_UART_LOG_ENABLE 0
 #endif
 
 #ifndef CO_OTA_SEG_UART_EVERY_N

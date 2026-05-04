@@ -14,7 +14,8 @@
     - CANopenNode 的 SDO server 内部 buffer 足够大
 
 ### 本仓库当前采取的手工修改
-- 文件：`G4_OTA_APP/canopen_port/OD_Min_20260503.c`（Keil 工程编译此文件；勿再链接旧 `OD_Min.c`）
+- 文件：`G4_OTA_APP/canopen_port/OD_for_402_20260504.c`（Keil 工程编译此文件；`OD_Min_20260503.c` 已不链接，仅作历史/对照）
+- **`py_scrip/OD_for_402_20260504.eds`**（PC 工具用）：每次从 CANopenEditor 再导出后，建议跑一次脚本或核对：**空的 `DefaultValue=`、`VendorNumber`/`ProductNumber` 空串**会导致 `canopen` 解析失败；**`1800:5` Event timer** 若需周期 TPDO，与固件 `PERSIST_COMM` 中一致（本仓库示例 **10 ms**）。
 - 对象：`0x2010:00`（`o_2010_OTA_DataBlock`）
 - 修改项：
   - `.dataLength`：**`CO_OD_2010_BUF_SIZE`**（默认 **1024**）
@@ -28,7 +29,7 @@
 - `ODA_STR`
 
 ### 注意事项（非常重要）
-- `OD_Min_20260503.c` 主要由工具生成；重新导出 OD 后，上述 **`0x2010`** 手工段落可能被覆盖，需重新核对。
+- `OD_for_402_20260504.c` 主要由工具生成；重新导出 OD 后，上述 **`0x2010`** 手工段落可能被覆盖，需重新核对。
 - 覆盖后如果再次出现 PC 侧 segmented 写入中途 `SDO abort 0x06070012`（长度不匹配），优先检查 `0x2010` 的 `dataLength` 是否被恢复为较小值/0。
 - 如果 `.dataOrig` 又变回 `NULL`，也可能导致 segmented/block 传输中途 abort；此时需要恢复 `s_od2010_buf` 以及 `.dataOrig = s_od2010_buf` 的改动。
 

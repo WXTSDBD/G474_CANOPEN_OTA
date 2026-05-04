@@ -22,41 +22,40 @@ Dialog DLL:      TCM.DLL V1.32.0.0
  
 <h2>Project:</h2>
 D:\stm32\G4_bootloader\G4_OTA_APP\MDK-ARM\G4_OTA_APP.uvprojx
-Project File Date:  05/03/2026
+Project File Date:  05/04/2026
 
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 5 (build 528)', folder: 'D:\keil5\ARM\ARMCC\Bin'
 Build target 'G4_OTA_APP'
-compiling COMMUNICATION_FDCAN.c...
+compiling co_dwt_trace.c...
+compiling can_driver_log.c...
+..\can_driver\can_driver_log.c(15): warning:  #550-D: variable "s_log_uart"  was set but never used
+  static UART_HandleTypeDef *s_log_uart;
+..\can_driver\can_driver_log.c: 1 warning, 0 errors
+compiling can_service.c...
+compiling CO_SDOserver.c...
+..\CANopenNode\301\CO_SDOserver.c(219): warning:  #111-D: statement is unreachable
+          case 0: /* Highest sub-index supported */ return ODR_READONLY; break;
+..\CANopenNode\301\CO_SDOserver.c(264): warning:  #111-D: statement is unreachable
+          default: return ODR_SUB_NOT_EXIST; break;
+..\CANopenNode\301\CO_SDOserver.c: 2 warnings, 0 errors
+compiling main.c...
+compiling can_driver.c...
+compiling canopen_stage1.c...
+compiling can_driver_app.c...
 compiling od_ext_registry.c...
-..\canopen_port\od_ext_registry.c(625): warning:  #546-D: transfer of control bypasses initialization of:
-            variable "ix"  (declared at line 643)
-            variable "cr"  (declared at line 644)
-          goto out_give;
-          ^
-..\canopen_port\od_ext_registry.c(630): warning:  #546-D: transfer of control bypasses initialization of:
-            variable "ix"  (declared at line 643)
-            variable "cr"  (declared at line 644)
-          goto out_give;
-          ^
-..\canopen_port\od_ext_registry.c(634): warning:  #546-D: transfer of control bypasses initialization of:
-            variable "ix"  (declared at line 643)
-            variable "cr"  (declared at line 644)
-          goto out_give;
-          ^
-..\canopen_port\od_ext_registry.c(640): warning:  #546-D: transfer of control bypasses initialization of:
-            variable "ix"  (declared at line 643)
-            variable "cr"  (declared at line 644)
-          goto out_give;
-          ^
-..\canopen_port\od_ext_registry.c(117): warning:  #550-D: variable "s_session_crc"  was set but never used
-  static uint32_t s_session_crc;
-..\canopen_port\od_ext_registry.c: 5 warnings, 0 errors
+..\canopen_port\od_ext_registry.c(1015): warning:  #111-D: statement is unreachable
+      if (s_session_active != 0U) {
+..\canopen_port\od_ext_registry.c(144): warning:  #550-D: variable "s_diag_co_last_tick"  was set but never used
+  static uint32_t s_diag_co_last_tick;
+..\canopen_port\od_ext_registry.c(145): warning:  #550-D: variable "s_diag_erase_done_logged"  was set but never used
+  static uint8_t s_diag_erase_done_logged;
+..\canopen_port\od_ext_registry.c: 3 warnings, 0 errors
 linking...
-Program Size: Code=57924 RO-data=5884 RW-data=1992 ZI-data=42704  
+Program Size: Code=55556 RO-data=4308 RW-data=2056 ZI-data=42680  
 FromELF: creating hex file...
 After Build - User command #1: fromelf --bin -o ".\Output\G4_OTA_APP.bin" "G4_OTA_APP\G4_OTA_APP.axf"
-"G4_OTA_APP\G4_OTA_APP.axf" - 0 Error(s), 5 Warning(s).
+"G4_OTA_APP\G4_OTA_APP.axf" - 0 Error(s), 6 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -80,7 +79,7 @@ Package Vendor: Keil
 
    * Component: ARM::CMSIS:CORE:5.4.0
       Include file:  CMSIS\Core\Include\tz_context.h
-Build Time Elapsed:  00:00:07
+Build Time Elapsed:  00:00:12
 </pre>
 </body>
 </html>

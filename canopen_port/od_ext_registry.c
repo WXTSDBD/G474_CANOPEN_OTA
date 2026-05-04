@@ -32,7 +32,7 @@
 #include "od_ext_registry.h"
 
 #include "can_config.h"
-#include "OD_Min_20260503.h"
+#include "OD_for_402_20260504.h"
 #include "can_driver_log.h"
 #include "crc.h"
 #include "ota_flash_trace.h"
@@ -114,7 +114,6 @@ static uint32_t s_ota_rx_bytes;
 static uint8_t s_session_active;
 static uint32_t s_session_total_len;
 static uint32_t s_session_off;
-static uint32_t s_session_crc;
 
 /* External flash pipeline */
 static ota_stage_plan_t s_stage_plan;
@@ -191,7 +190,7 @@ static uint32_t crc32_stm32_bitwise_bytes(const uint8_t *data, uint32_t len)
 
 static uint16_t ota_logical_chunk_bytes(void)
 {
-    uint16_t csz = OD_Min_20260503_RAM.x2004_OTA_ChunkSize;
+    uint16_t csz = OD_for_402_20260504_RAM.x2004_OTA_ChunkSize;
     if (csz == 0U) {
         return (uint16_t)OTA_OD_PUBLISH_CHUNK_SIZE_BYTES;
     }
@@ -206,7 +205,7 @@ static int chunk_gate_enabled(void)
     if (s_session_active == 0U) {
         return 0;
     }
-    return (OD_Min_20260503_RAM.x2005_OTA_Caps & OTA_OD_PUBLISH_CAPS_BIT_CHUNK_CRC) != 0U;
+    return (OD_for_402_20260504_RAM.x2005_OTA_Caps & OTA_OD_PUBLISH_CAPS_BIT_CHUNK_CRC) != 0U;
 }
 
 static void chunk_session_reset(void)
@@ -291,9 +290,9 @@ static uint32_t ota_od_publish_caps(void)
 
 static void ota_od_publish_refresh(void)
 {
-    OD_Min_20260503_RAM.x2004_OTA_ChunkSize = (uint16_t)OTA_OD_PUBLISH_CHUNK_SIZE_BYTES;
-    OD_Min_20260503_RAM.x2008_OTA_MaxBlockSize = (uint32_t)OD_OTA_BLOCK_MAX;
-    OD_Min_20260503_RAM.x2005_OTA_Caps = ota_od_publish_caps();
+    OD_for_402_20260504_RAM.x2004_OTA_ChunkSize = (uint16_t)OTA_OD_PUBLISH_CHUNK_SIZE_BYTES;
+    OD_for_402_20260504_RAM.x2008_OTA_MaxBlockSize = (uint32_t)OD_OTA_BLOCK_MAX;
+    OD_for_402_20260504_RAM.x2005_OTA_Caps = ota_od_publish_caps();
 }
 
 static void flash_pipeline_reset(void)
@@ -371,14 +370,14 @@ static void flash_poll_process_one(void)
         if (er_st < 0) {
             s_flash_write_failed = 1U;
             s_flash_armed = 0U;
-            OD_Min_20260503_RAM.x2001_OTA_Status = 3U;
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE029U; /* external flash erase / SPI busy or xfer */
+            OD_for_402_20260504_RAM.x2001_OTA_Status = 3U;
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE029U; /* external flash erase / SPI busy or xfer */
             s_session_active = 0U;
             return;
         }
         if (er_st > 0) {
             s_erase_phase_complete = 1U;
-            OD_Min_20260503_RAM.x2001_OTA_Status = 1U;
+            OD_for_402_20260504_RAM.x2001_OTA_Status = 1U;
 #if (OD_EXT_REGISTRY_CO_OTA_DEADLOCK_DIAG != 0) && (CAN_DRIVER_LOG_ENABLE != 0)
             if (s_diag_erase_done_logged == 0U) {
                 s_diag_erase_done_logged = 1U;
@@ -410,8 +409,8 @@ static void flash_poll_process_one(void)
 #endif
         s_flash_write_failed = 1U;
         s_flash_armed = 0U;
-        OD_Min_20260503_RAM.x2001_OTA_Status = 3U;
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE025U;
+        OD_for_402_20260504_RAM.x2001_OTA_Status = 3U;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE025U;
         s_session_active = 0U;
         return;
     }
@@ -481,7 +480,7 @@ static ODR_t od2010_write_locked(OD_stream_t *stream, const void *buf, OD_size_t
     }
 
     if (chunk_gate_enabled() && (s_ota_chunk_crc_hard_lock != 0U) && (count > 0U)) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_CRC_RETRY_EXHAUSTED;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_CRC_RETRY_EXHAUSTED;
         return ODR_DEV_INCOMPAT;
     }
 
@@ -491,18 +490,18 @@ static ODR_t od2010_write_locked(OD_stream_t *stream, const void *buf, OD_size_t
 
     /* Ready gate (same idea as UART paged ACK-after-erase): no 0x2010 payload until staging erase done */
     if ((s_flash_armed != 0U) && (s_erase_phase_complete == 0U) && (count > 0U)) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE028U;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE028U;
         return ODR_DEV_INCOMPAT;
     }
 
     if (chunk_gate_enabled() && (s_chunk_need_ack != 0U) && (count > 0U)) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_STALL_PAYLOAD;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_STALL_PAYLOAD;
         return ODR_DATA_DEV_STATE;
     }
 
     if (count > 0U) {
         if (s_ota_data_plane == 2U) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE02CU;
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE02CU;
             return ODR_DEV_INCOMPAT;
         }
         if (s_ota_data_plane == 0U) {
@@ -540,7 +539,6 @@ static ODR_t od2010_write_locked(OD_stream_t *stream, const void *buf, OD_size_t
     s_od_acc_used += (uint32_t)count;
 
     crc32_hw_accumulate((const uint8_t *)buf, (uint32_t)count);
-    s_session_crc = hcrc.Instance->DR;
     s_session_off += (uint32_t)count;
 
     chunk_stream_feed((const uint8_t *)buf, (uint32_t)count, s_session_off - (uint32_t)count);
@@ -549,7 +547,7 @@ static ODR_t od2010_write_locked(OD_stream_t *stream, const void *buf, OD_size_t
     }
 
     s_ota_rx_bytes += (uint32_t)count;
-    OD_Min_20260503_RAM.x2007_OTA_Progress = s_session_off;
+    OD_for_402_20260504_RAM.x2007_OTA_Progress = s_session_off;
 
     if (countWritten != NULL) {
         *countWritten = count;
@@ -567,19 +565,19 @@ static ODR_t od2010_write_locked(OD_stream_t *stream, const void *buf, OD_size_t
     s_log_end_pending = 1U;
 
     if (s_od_acc_used != (uint32_t)stream->dataLength) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE027U;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE027U;
         return ODR_GENERAL;
     }
 
     uint32_t blk_off = s_session_off - (uint32_t)stream->dataLength;
     if (blk_off != s_next_expect_off) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE024U;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE024U;
         return ODR_DEV_INCOMPAT;
     }
 
     if (chunk_gate_enabled()) {
         if ((s_chunk_part != 0U) && (s_session_off < s_session_total_len)) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_OD_BLOCK_MUST_ALIGN_CHUNK;
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_OD_BLOCK_MUST_ALIGN_CHUNK;
             return ODR_DEV_INCOMPAT;
         }
         s_next_expect_off += s_od_acc_used;
@@ -588,11 +586,11 @@ static ODR_t od2010_write_locked(OD_stream_t *stream, const void *buf, OD_size_t
 
     uint8_t qp = q_try_push(blk_off, s_od_acc_used, s_od_acc);
     if (qp == 2U) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE023U;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE023U;
         return ODR_OUT_OF_MEM;
     }
     if (qp != 0U) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE027U;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE027U;
         return ODR_GENERAL;
     }
 
@@ -622,76 +620,59 @@ static ODR_t od200a_write(OD_stream_t *stream, const void *buf, OD_size_t count,
 
     if (chunk_gate_enabled() && (s_ota_chunk_crc_hard_lock != 0U)) {
         r = ODR_DEV_INCOMPAT;
-        goto out_give;
-    }
-
-    r = OD_writeOriginal(stream, buf, count, countWritten);
-    if ((r != ODR_OK) || !chunk_gate_enabled()) {
-        goto out_give;
-    }
-
-    if (stream->subIndex != 2U) {
-        goto out_give;
-    }
-
-    if (s_chunk_need_ack == 0U) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_UNEXPECTED;
-        r = ODR_INVALID_VALUE;
-        goto out_give;
-    }
-
-    uint16_t ix = OD_Min_20260503_RAM.x200A_OTA_ChunkCRC.OTA_ChunkIndex;
-    uint32_t cr = OD_Min_20260503_RAM.x200A_OTA_ChunkCRC.OTA_ChunkCRC;
-    if (ix != s_chunk_gate_expect_ix) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_INDEX_MISMATCH;
-        r = ODR_INVALID_VALUE;
-        goto out_give;
-    }
-    if (cr != s_chunk_gate_expect_crc) {
-        if (s_chunk_crc_mismatch_retries < 255U) {
-            s_chunk_crc_mismatch_retries++;
-        }
-        OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_CRC_MISMATCH;
-        r = ODR_INVALID_VALUE;
-        if (s_chunk_crc_mismatch_retries >= (uint8_t)OTA_CHUNK_CRC_MISMATCH_MAX_RETRY) {
-            s_ota_chunk_crc_hard_lock = 1U;
-            OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_CRC_RETRY_EXHAUSTED;
-            OD_Min_20260503_RAM.x2001_OTA_Status = 3U;
+    } else {
+        r = OD_writeOriginal(stream, buf, count, countWritten);
+        if ((r == ODR_OK) && chunk_gate_enabled()) {
+            if (stream->subIndex == 2U) {
+                if (s_chunk_need_ack == 0U) {
+                    OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_UNEXPECTED;
+                    r = ODR_INVALID_VALUE;
+                } else {
+                    uint16_t ix = OD_for_402_20260504_RAM.x200A_OTA_ChunkCRC.OTA_ChunkIndex;
+                    uint32_t cr = OD_for_402_20260504_RAM.x200A_OTA_ChunkCRC.OTA_ChunkCRC;
+                    if (ix != s_chunk_gate_expect_ix) {
+                        OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_INDEX_MISMATCH;
+                        r = ODR_INVALID_VALUE;
+                    } else if (cr != s_chunk_gate_expect_crc) {
+                        if (s_chunk_crc_mismatch_retries < 255U) {
+                            s_chunk_crc_mismatch_retries++;
+                        }
+                        OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_CRC_MISMATCH;
+                        r = ODR_INVALID_VALUE;
+                        if (s_chunk_crc_mismatch_retries >= (uint8_t)OTA_CHUNK_CRC_MISMATCH_MAX_RETRY) {
+                            s_ota_chunk_crc_hard_lock = 1U;
+                            OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_CRC_RETRY_EXHAUSTED;
+                            OD_for_402_20260504_RAM.x2001_OTA_Status = 3U;
 #if (CAN_DRIVER_LOG_ENABLE != 0)
-            can_driver_log_printf("[co][ota] chunk_crc retry exhausted (max=%u): host should SDO write 0x2000 cmd=3 "
-                                  "abort, then retry from clean session\r\n",
-                                  (unsigned)OTA_CHUNK_CRC_MISMATCH_MAX_RETRY);
+                            can_driver_log_printf("[co][ota] chunk_crc retry exhausted (max=%u): host should SDO write 0x2000 cmd=3 "
+                                                  "abort, then retry from clean session\r\n",
+                                                  (unsigned)OTA_CHUNK_CRC_MISMATCH_MAX_RETRY);
 #endif
+                        }
+                    } else {
+                        s_chunk_crc_mismatch_retries = 0U;
+                        if (s_spi_defer_chunk.valid == 0U) {
+                            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE027U;
+                            r = ODR_GENERAL;
+                        } else {
+                            uint8_t qp = q_try_push(s_spi_defer_chunk.off, s_spi_defer_chunk.len, s_spi_defer_chunk.data);
+                            if (qp == 2U) {
+                                OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE023U;
+                                r = ODR_OUT_OF_MEM;
+                            } else if (qp != 0U) {
+                                OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE027U;
+                                r = ODR_GENERAL;
+                            } else {
+                                s_spi_defer_chunk.valid = 0U;
+                                s_chunk_need_ack = 0U;
+                            }
+                        }
+                    }
+                }
+            }
         }
-        goto out_give;
     }
 
-    s_chunk_crc_mismatch_retries = 0U;
-
-    if (s_spi_defer_chunk.valid == 0U) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE027U;
-        r = ODR_GENERAL;
-        goto out_give;
-    }
-
-    {
-        uint8_t qp = q_try_push(s_spi_defer_chunk.off, s_spi_defer_chunk.len, s_spi_defer_chunk.data);
-        if (qp == 2U) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE023U;
-            r = ODR_OUT_OF_MEM;
-            goto out_give;
-        }
-        if (qp != 0U) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE027U;
-            r = ODR_GENERAL;
-            goto out_give;
-        }
-        s_spi_defer_chunk.valid = 0U;
-    }
-
-    s_chunk_need_ack = 0U;
-
-out_give:
     if (s_ota_ingest_mtx != NULL) {
         (void)xSemaphoreGive(s_ota_ingest_mtx);
     }
@@ -733,17 +714,17 @@ static ODR_t od2000_write(OD_stream_t *stream, const void *buf, OD_size_t count,
     }
 
     uint8_t cmd = *(const uint8_t *)buf;
-    OD_Min_20260503_RAM.x2000_OTACommand = cmd;
+    OD_for_402_20260504_RAM.x2000_OTACommand = cmd;
 
     if (cmd == 1U) {
         if (ota_paged_service_is_active()) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE022U;
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE022U;
             return ODR_DEV_INCOMPAT;
         }
 
-        s_session_total_len = OD_Min_20260503_RAM.x2002_OTA_FileSize;
+        s_session_total_len = OD_for_402_20260504_RAM.x2002_OTA_FileSize;
         if (s_session_total_len == 0U) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE010U;
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE010U;
             return ODR_INVALID_VALUE;
         }
 
@@ -752,7 +733,7 @@ static ODR_t od2000_write(OD_stream_t *stream, const void *buf, OD_size_t count,
         ota_od_publish_refresh();
 
         if (!ota_stage_service_begin(s_session_total_len, &s_stage_plan)) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE010U;
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE010U;
             return ODR_INVALID_VALUE;
         }
 
@@ -763,14 +744,13 @@ static ODR_t od2000_write(OD_stream_t *stream, const void *buf, OD_size_t count,
         s_flash_armed = 1U;
 
         s_session_off = 0U;
-        s_session_crc = 0xFFFFFFFFU;
         __HAL_CRC_DR_RESET(&hcrc);
-        s_session_crc = hcrc.Instance->DR;
+        (void)hcrc.Instance->DR;
         s_log_next_progress_off = OD_EXT_REGISTRY_PROGRESS_LOG_STEP;
-        OD_Min_20260503_RAM.x2007_OTA_Progress = 0U;
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0U;
+        OD_for_402_20260504_RAM.x2007_OTA_Progress = 0U;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0U;
         /* 4 = erasing external staging; host polls until 1 before 0x2010 */
-        OD_Min_20260503_RAM.x2001_OTA_Status = 4U;
+        OD_for_402_20260504_RAM.x2001_OTA_Status = 4U;
         s_session_active = 1U;
 #if (OD_EXT_REGISTRY_CO_OTA_DEADLOCK_DIAG != 0) && (CAN_DRIVER_LOG_ENABLE != 0)
         can_driver_log_printf("[co][ota][diag] CAN_OTA_ARM slot=%u tot=%lu sectors=%lu t=%lu\r\n",
@@ -784,25 +764,24 @@ static ODR_t od2000_write(OD_stream_t *stream, const void *buf, OD_size_t count,
             return ODR_DEV_INCOMPAT;
         }
         if (chunk_gate_enabled() && (s_ota_chunk_crc_hard_lock != 0U)) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_CRC_RETRY_EXHAUSTED;
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_CRC_RETRY_EXHAUSTED;
             return ODR_INVALID_VALUE;
         }
         if (chunk_gate_enabled()) {
             if ((s_chunk_need_ack != 0U) || (s_chunk_part != 0U) || (s_spi_defer_chunk.valid != 0U)) {
-                OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_COMMIT_PENDING;
+                OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_COMMIT_PENDING;
                 return ODR_INVALID_VALUE;
             }
         }
         if (s_session_off != s_session_total_len) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE020U;
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE020U;
             return ODR_DATA_SHORT;
         }
-        uint32_t exp_crc = OD_Min_20260503_RAM.x2003_OTA_CRC;
+        uint32_t exp_crc = OD_for_402_20260504_RAM.x2003_OTA_CRC;
         uint32_t got_crc = hcrc.Instance->DR;
-        s_session_crc = got_crc;
         if (exp_crc != 0U && got_crc != exp_crc) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE021U;
-            OD_Min_20260503_RAM.x2001_OTA_Status = 3U;
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE021U;
+            OD_for_402_20260504_RAM.x2001_OTA_Status = 3U;
             return ODR_INVALID_VALUE;
         }
 
@@ -815,12 +794,12 @@ static ODR_t od2000_write(OD_stream_t *stream, const void *buf, OD_size_t count,
             return ODR_HW;
         }
         if (s_bytes_spi != s_session_total_len) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE026U;
-            OD_Min_20260503_RAM.x2001_OTA_Status = 3U;
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE026U;
+            OD_for_402_20260504_RAM.x2001_OTA_Status = 3U;
             return ODR_HW;
         }
 
-        OD_Min_20260503_RAM.x2001_OTA_Status = 2U;
+        OD_for_402_20260504_RAM.x2001_OTA_Status = 2U;
         s_session_active = 0U;
         s_flash_armed = 0U;
 
@@ -832,9 +811,9 @@ static ODR_t od2000_write(OD_stream_t *stream, const void *buf, OD_size_t count,
         s_session_active = 0U;
         s_session_off = 0U;
         __HAL_CRC_DR_RESET(&hcrc);
-        s_session_crc = hcrc.Instance->DR;
-        OD_Min_20260503_RAM.x2007_OTA_Progress = 0U;
-        OD_Min_20260503_RAM.x2001_OTA_Status = 0U;
+        (void)hcrc.Instance->DR;
+        OD_for_402_20260504_RAM.x2007_OTA_Progress = 0U;
+        OD_for_402_20260504_RAM.x2001_OTA_Status = 0U;
     } else {
         /* ignore unknown commands */
     }
@@ -851,10 +830,18 @@ uint8_t od_ext_registry_ota_session_active(void)
 }
 
 #if (OTA_FD_PROTOCOL_ENABLE != 0)
+static int ota_fd_feed_return_locked(int ret)
+{
+    if (s_ota_ingest_mtx != NULL) {
+        (void)xSemaphoreGive(s_ota_ingest_mtx);
+    }
+    return ret;
+}
+
 int od_ext_registry_ota_fd_feed(uint32_t file_off, const uint8_t *data, uint32_t len, uint32_t *processed_paylen_out)
 {
     if (((data == NULL) && (len > 0U)) || (len > 60U)) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE02DU;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE02DU;
         return -1;
     }
     if (len == 0U) {
@@ -873,106 +860,88 @@ int od_ext_registry_ota_fd_feed(uint32_t file_off, const uint8_t *data, uint32_t
     int ret = 0;
 
     if (s_session_active == 0U) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE010U;
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE010U;
         ret = -3;
-        goto out_mtx;
-    }
-    if (chunk_gate_enabled() && (s_ota_chunk_crc_hard_lock != 0U)) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_CRC_RETRY_EXHAUSTED;
+    } else if (chunk_gate_enabled() && (s_ota_chunk_crc_hard_lock != 0U)) {
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_CRC_RETRY_EXHAUSTED;
         ret = -12;
-        goto out_mtx;
-    }
-    if (s_flash_write_failed != 0U) {
+    } else if (s_flash_write_failed != 0U) {
         ret = -4;
-        goto out_mtx;
-    }
-    if ((s_flash_armed != 0U) && (s_erase_phase_complete == 0U)) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE028U;
+    } else if ((s_flash_armed != 0U) && (s_erase_phase_complete == 0U)) {
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE028U;
         ret = -5;
-        goto out_mtx;
-    }
-    if (s_ota_data_plane == 1U) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE02CU;
+    } else if (s_ota_data_plane == 1U) {
+        OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE02CU;
         ret = -6;
-        goto out_mtx;
-    }
-    if (s_ota_data_plane == 0U) {
-        s_ota_data_plane = 2U;
+    } else {
+        if (s_ota_data_plane == 0U) {
+            s_ota_data_plane = 2U;
 #if (CAN_DRIVER_LOG_ENABLE != 0)
-        can_driver_log_printf("[co][ota][fd] data plane FD (exclusive vs 0x2010)\r\n");
+            can_driver_log_printf("[co][ota][fd] data plane FD (exclusive vs 0x2010)\r\n");
 #endif
-    }
+        }
 
-    if (file_off != s_next_expect_off) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE024U;
-        ret = -7;
-        goto out_mtx;
-    }
-    if (file_off > s_session_total_len) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE020U;
-        ret = -8;
-        goto out_mtx;
-    }
-    {
-        uint32_t rem = s_session_total_len - file_off;
-        if (len > rem) {
-            /* CAN FD DLC rounds up; tail frame may carry padding past declared file size */
-            len = rem;
+        if (file_off != s_next_expect_off) {
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE024U;
+            ret = -7;
+        } else if (file_off > s_session_total_len) {
+            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE020U;
+            ret = -8;
+        } else {
+            {
+                uint32_t rem = s_session_total_len - file_off;
+                if (len > rem) {
+                    /* CAN FD DLC rounds up; tail frame may carry padding past declared file size */
+                    len = rem;
+                }
+            }
+            if (len == 0U) {
+                ret = 0;
+                if (processed_paylen_out != NULL) {
+                    *processed_paylen_out = 0U;
+                }
+            } else {
+                if (processed_paylen_out != NULL) {
+                    *processed_paylen_out = len;
+                }
+
+                if (chunk_gate_enabled() && (s_chunk_need_ack != 0U)) {
+                    OD_for_402_20260504_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_STALL_PAYLOAD;
+                    ret = -11;
+                } else {
+                    s_diag_2010_payload_cb_total++;
+                    s_diag_fd_chunk_total++;
+
+                    crc32_hw_accumulate(data, len);
+                    (void)hcrc.Instance->DR;
+
+                    chunk_stream_feed(data, len, file_off);
+
+                    if (!chunk_gate_enabled()) {
+                        uint8_t qp = q_try_push(file_off, len, data);
+                        if (qp == 2U) {
+                            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE023U;
+                            ret = -9;
+                        } else if (qp != 0U) {
+                            OD_for_402_20260504_RAM.x2006_OTA_LastError = 0xE027U;
+                            ret = -10;
+                        }
+                    }
+                    if (ret == 0) {
+                        s_next_expect_off += len;
+                        s_session_off += len;
+                        s_ota_rx_bytes += len;
+                        OD_for_402_20260504_RAM.x2007_OTA_Progress = s_session_off;
+                        if (chunk_gate_enabled()) {
+                            chunk_flush_tail_at_eof();
+                        }
+                    }
+                }
+            }
         }
     }
-    if (len == 0U) {
-        ret = 0;
-        if (processed_paylen_out != NULL) {
-            *processed_paylen_out = 0U;
-        }
-        goto out_mtx;
-    }
-    if (processed_paylen_out != NULL) {
-        *processed_paylen_out = len;
-    }
 
-    if (chunk_gate_enabled() && (s_chunk_need_ack != 0U)) {
-        OD_Min_20260503_RAM.x2006_OTA_LastError = OTA_LAST_ERR_CHUNK_STALL_PAYLOAD;
-        ret = -11;
-        goto out_mtx;
-    }
-
-    s_diag_2010_payload_cb_total++;
-    s_diag_fd_chunk_total++;
-
-    crc32_hw_accumulate(data, len);
-    s_session_crc = hcrc.Instance->DR;
-
-    chunk_stream_feed(data, len, file_off);
-
-    if (!chunk_gate_enabled()) {
-        uint8_t qp = q_try_push(file_off, len, data);
-        if (qp == 2U) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE023U;
-            ret = -9;
-            goto out_mtx;
-        }
-        if (qp != 0U) {
-            OD_Min_20260503_RAM.x2006_OTA_LastError = 0xE027U;
-            ret = -10;
-            goto out_mtx;
-        }
-    }
-
-    s_next_expect_off += len;
-    s_session_off += len;
-    s_ota_rx_bytes += len;
-    OD_Min_20260503_RAM.x2007_OTA_Progress = s_session_off;
-
-    if (chunk_gate_enabled()) {
-        chunk_flush_tail_at_eof();
-    }
-
-out_mtx:
-    if (s_ota_ingest_mtx != NULL) {
-        (void)xSemaphoreGive(s_ota_ingest_mtx);
-    }
-    return ret;
+    return ota_fd_feed_return_locked(ret);
 }
 #else
 int od_ext_registry_ota_fd_feed(uint32_t file_off, const uint8_t *data, uint32_t len, uint32_t *processed_paylen_out)

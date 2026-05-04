@@ -5,12 +5,14 @@
 #include "canopen_stage1.h"
 
 #include "301/CO_driver.h"
-#include "OD_Min_20260503.h"
+#include "301/CO_NMT_Heartbeat.h"
+#include "OD_for_402_20260504.h"
 #include "co_hw_handle.h"
 #include "can_driver.h"
 #include "can_driver_log.h"
 #include "co_diag.h"
 #include "od_ext_registry.h"
+#include "canopen_402_fsm.h"
 #include "FreeRTOS.h"
 #include "task.h"
 
@@ -32,8 +34,8 @@ void OD_alias_init(void);
 #define CANOPEN_HEARTBEAT_MS 1000U
 #endif
 
-#define NMT_CONTROL                                                                                                    \
-    CO_NMT_STARTUP_TO_OPERATIONAL | CO_NMT_ERR_ON_ERR_REG | CO_ERR_REG_GENERIC_ERR | CO_ERR_REG_COMMUNICATION
+/* No CO_NMT_STARTUP_TO_OPERATIONAL: stay in Pre-op after boot until NMT master sends Start (process PDO master-led). */
+#define NMT_CONTROL CO_NMT_ERR_ON_ERR_REG | CO_ERR_REG_GENERIC_ERR | CO_ERR_REG_COMMUNICATION
 #define FIRST_HB_TIME_MS        500U
 #define SDO_SRV_TIMEOUT_TIME_MS 60000U
 #define SDO_CLI_TIMEOUT_TIME_MS 500U
@@ -77,16 +79,40 @@ static uint8_t s_init_ok;
 static uint8_t s_pending_node_id;
 static uint16_t s_pending_bitrate;
 
+/* OD 0x200B: NMT + TPDO1 snapshot for host SDO readback (updated each canopen_stage1_process). */
+void canopen_stage1_refresh_comm_status_od(void)
+{
+    if (s_co == NULL) {
+        return;
+    }
+    uint32_t v = 0U;
+    if (s_co->NMT != NULL) {
+        CO_NMT_internalState_t st = CO_NMT_getInternalState(s_co->NMT);
+        v |= ((uint32_t)(uint8_t)st) & 0xFFU;
+    }
+    uint32_t cob = OD_for_402_20260504_PERSIST_COMM.x1800_TPDOCommunicationParameter.COB_IDUsedByTPDO;
+    uint8_t flags = 0U;
+    if ((s_co->NMT != NULL) && (CO_NMT_getInternalState(s_co->NMT) == CO_NMT_OPERATIONAL)) {
+        flags |= 0x01U;
+    }
+    if ((cob & 0x80000000U) == 0U) {
+        flags |= 0x02U;
+    }
+    v |= ((uint32_t)flags << 8);
+    v |= (cob & 0x7FFU) << 16;
+    OD_for_402_20260504_RAM.x200B_commStatus = v;
+}
+
 /* example OD 中 1017 在 OD_PERSIST_COMM，常为 0：写入并同步 NMT，便于总线上看到周期 Heartbeat */
 static void apply_default_heartbeat_if_zero(void)
 {
     if (s_co == NULL || s_co->NMT == NULL) {
         return;
     }
-    if (OD_Min_20260503_PERSIST_COMM.x1017_producerHeartbeatTime != 0U) {
+    if (OD_for_402_20260504_PERSIST_COMM.x1017_producerHeartbeatTime != 0U) {
         return;
     }
-    OD_Min_20260503_PERSIST_COMM.x1017_producerHeartbeatTime = CANOPEN_HEARTBEAT_MS;
+    OD_for_402_20260504_PERSIST_COMM.x1017_producerHeartbeatTime = CANOPEN_HEARTBEAT_MS;
     s_co->NMT->HBproducerTime_us = (uint32_t)CANOPEN_HEARTBEAT_MS * 1000U;
     if (s_co->NMT->HBproducerTimer > s_co->NMT->HBproducerTime_us) {
         s_co->NMT->HBproducerTimer = s_co->NMT->HBproducerTime_us;
@@ -155,10 +181,10 @@ void canopen_stage1_init(void)
 
     {
         CO_LSS_address_t lss_address = {
-            .identity = {.vendorID = OD_Min_20260503_PERSIST_COMM.x1018_identity.vendor_ID,
-                         .productCode = OD_Min_20260503_PERSIST_COMM.x1018_identity.productCode,
-                         .revisionNumber = OD_Min_20260503_PERSIST_COMM.x1018_identity.revisionNumber,
-                         .serialNumber = OD_Min_20260503_PERSIST_COMM.x1018_identity.serialNumber}};
+            .identity = {.vendorID = OD_for_402_20260504_PERSIST_COMM.x1018_identity.vendor_ID,
+                         .productCode = OD_for_402_20260504_PERSIST_COMM.x1018_identity.productCode,
+                         .revisionNumber = OD_for_402_20260504_PERSIST_COMM.x1018_identity.revisionNumber,
+                         .serialNumber = OD_for_402_20260504_PERSIST_COMM.x1018_identity.serialNumber}};
         err = CO_LSSinit(s_co, &lss_address, &s_pending_node_id, &s_pending_bitrate);
         if (err != CO_ERROR_NO) {
             if (s_logged_once == 0U) {
@@ -170,7 +196,7 @@ void canopen_stage1_init(void)
         }
     }
 
-    err = CO_CANopenInit(s_co, NULL, NULL, OD_Min_20260503, NULL, NMT_CONTROL, FIRST_HB_TIME_MS,
+    err = CO_CANopenInit(s_co, NULL, NULL, OD_for_402_20260504, NULL, NMT_CONTROL, FIRST_HB_TIME_MS,
                          SDO_SRV_TIMEOUT_TIME_MS,
                          SDO_CLI_TIMEOUT_TIME_MS, SDO_CLI_BLOCK, s_pending_node_id, &err_info);
     if (err != CO_ERROR_NO && err != CO_ERROR_NODE_ID_UNCONFIGURED_LSS) {
@@ -182,7 +208,7 @@ void canopen_stage1_init(void)
         return;
     }
 
-    err = CO_CANopenInitPDO(s_co, s_co->em, OD_Min_20260503, s_pending_node_id, &err_info);
+    err = CO_CANopenInitPDO(s_co, s_co->em, OD_for_402_20260504, s_pending_node_id, &err_info);
     if (err != CO_ERROR_NO && err != CO_ERROR_NODE_ID_UNCONFIGURED_LSS) {
         if (s_logged_once == 0U) {
             s_logged_once = 1U;
@@ -193,7 +219,9 @@ void canopen_stage1_init(void)
     }
 
     /* Register OD extensions (dynamic callbacks), e.g. 0x2010 data block */
-    od_ext_registry_init(OD_Min_20260503);
+    od_ext_registry_init(OD_for_402_20260504);
+
+    canopen_402_fsm_init();
 
     apply_default_heartbeat_if_zero();
 
@@ -202,7 +230,7 @@ void canopen_stage1_init(void)
     if (s_logged_once == 0U) {
         s_logged_once = 1U;
         can_driver_log_printf("[co] stage1 init OK: port=%u node=%u hb=%u ms\r\n", (unsigned)s_hw.port,
-                              (unsigned)s_pending_node_id, (unsigned)OD_Min_20260503_PERSIST_COMM.x1017_producerHeartbeatTime);
+                              (unsigned)s_pending_node_id, (unsigned)OD_for_402_20260504_PERSIST_COMM.x1017_producerHeartbeatTime);
     }
 }
 
@@ -228,7 +256,12 @@ void canopen_stage1_process(uint32_t timeDifference_us)
     co_diag_last_co_td_us_raw = raw_us;
     co_diag_last_co_td_us_applied = appl_us;
 
-    (void)CO_process(s_co, false, appl_us, NULL);
+    CO_NMT_reset_cmd_t co_reset = CO_process(s_co, false, appl_us, NULL);
+    if ((co_reset == CO_RESET_COMM) || (co_reset == CO_RESET_APP)) {
+        if (od_ext_registry_ota_session_active() == 0U) {
+            canopen_402_fsm_apply_communication_reset();
+        }
+    }
 
 #if ((CO_CONFIG_SYNC) & CO_CONFIG_SYNC_ENABLE)
     bool_t sync_was = CO_process_SYNC(s_co, appl_us, NULL);
@@ -238,9 +271,13 @@ void canopen_stage1_process(uint32_t timeDifference_us)
 #if ((CO_CONFIG_PDO) & CO_CONFIG_RPDO_ENABLE)
     CO_process_RPDO(s_co, sync_was, appl_us, NULL);
 #endif
+    /* 402 FSM after RPDO (fresh 6040), before TPDO (6041 in same cycle) */
+    canopen_402_fsm_process(appl_us);
 #if ((CO_CONFIG_PDO) & CO_CONFIG_TPDO_ENABLE)
     CO_process_TPDO(s_co, sync_was, appl_us, NULL);
 #endif
+
+    canopen_stage1_refresh_comm_status_od();
 
     /* Print OTA debug logs outside OD lock context */
     od_ext_registry_log_tick();

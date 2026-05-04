@@ -1614,9 +1614,9 @@
               <FilePath>..\canopen_port\OD_alias.c</FilePath>
             </File>
             <File>
-              <FileName>OD_Min_20260503.c</FileName>
+              <FileName>OD_for_402_20260504.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\canopen_port\OD_Min_20260503.c</FilePath>
+              <FilePath>..\canopen_port\OD_for_402_20260504.c</FilePath>
             </File>
             <File>
               <FileName>od_ext_registry.c</FileName>
@@ -1627,6 +1627,11 @@
               <FileName>canopen_stage1.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\canopen_port\canopen_stage1.c</FilePath>
+            </File>
+            <File>
+              <FileName>canopen_402_fsm.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\canopen_port\canopen_402_fsm.c</FilePath>
             </File>
           </Files>
         </Group>

@@ -3,7 +3,7 @@
  *
  * Central place to register OD extensions (dynamic OD callbacks).
  *
- * This keeps hand-written OD logic out of auto-generated OD_Min_20260503.c.
+ * This keeps hand-written OD logic out of auto-generated OD_for_402_20260504.c (see 0x2010 patch there).
  */
 #ifndef OD_EXT_REGISTRY_H
 #define OD_EXT_REGISTRY_H
@@ -35,7 +35,7 @@ uint8_t od_ext_registry_ota_session_active(void);
  * processed_paylen_out: optional. When non-NULL, set to the post-clamp payload length fed on this call (matches host
  * logical bytes once offset is valid). Undefined on early failures before clamp (caller should use wire paylen).
  *
- * @return 0 on success; non-zero on error (inspect OD_Min_20260503_RAM x2006 OTA_LastError when set).
+ * @return 0 on success; non-zero on error (inspect OD_for_402_20260504_RAM x2006 OTA_LastError when set).
  */
 int od_ext_registry_ota_fd_feed(uint32_t file_off, const uint8_t *data, uint32_t len, uint32_t *processed_paylen_out);
 

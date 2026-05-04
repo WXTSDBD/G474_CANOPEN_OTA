@@ -27,7 +27,7 @@ g4_ota_app\canopen_stage1.o: ../CANopenNode/305/CO_LSS.h
 g4_ota_app\canopen_stage1.o: ../CANopenNode/305/CO_LSSmaster.h
 g4_ota_app\canopen_stage1.o: ../CANopenNode/309/CO_gateway_ascii.h
 g4_ota_app\canopen_stage1.o: ../CANopenNode/extra/CO_trace.h
-g4_ota_app\canopen_stage1.o: ..\canopen_port\OD_Min_20260503.h
+g4_ota_app\canopen_stage1.o: ..\canopen_port\OD_for_402_20260504.h
 g4_ota_app\canopen_stage1.o: ..\canopen_port\co_hw_handle.h
 g4_ota_app\canopen_stage1.o: ../can_driver/can_types.h
 g4_ota_app\canopen_stage1.o: ../can_driver/can_driver.h
@@ -72,6 +72,7 @@ g4_ota_app\canopen_stage1.o: ../can_driver/can_driver_debug.h
 g4_ota_app\canopen_stage1.o: ../can_driver/can_driver_log.h
 g4_ota_app\canopen_stage1.o: ..\canopen_port\co_diag.h
 g4_ota_app\canopen_stage1.o: ..\canopen_port\od_ext_registry.h
+g4_ota_app\canopen_stage1.o: ..\canopen_port\canopen_402_fsm.h
 g4_ota_app\canopen_stage1.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 g4_ota_app\canopen_stage1.o: ../Core/Inc/FreeRTOSConfig.h
 g4_ota_app\canopen_stage1.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h

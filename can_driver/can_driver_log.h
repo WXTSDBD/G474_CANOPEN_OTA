@@ -5,7 +5,8 @@
 #include "stm32g4xx_hal.h"
 
 #ifndef CAN_DRIVER_LOG_ENABLE
-#define CAN_DRIVER_LOG_ENABLE  1
+/** 默认关：减少串口噪声；调试 FDCAN 主从 / CANopen 时改为 1 或编译加 -DCAN_DRIVER_LOG_ENABLE=1 */
+#define CAN_DRIVER_LOG_ENABLE  0
 #endif
 
 #ifndef CAN_DRIVER_LOG_RX

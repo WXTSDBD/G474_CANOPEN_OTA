@@ -10,7 +10,7 @@ g4_ota_app\od_ext_registry.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
 g4_ota_app\od_ext_registry.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h
 g4_ota_app\od_ext_registry.o: ../can_driver/can_config.h
 g4_ota_app\od_ext_registry.o: ../can_driver/can_types.h
-g4_ota_app\od_ext_registry.o: ..\canopen_port\OD_Min_20260503.h
+g4_ota_app\od_ext_registry.o: ..\canopen_port\OD_for_402_20260504.h
 g4_ota_app\od_ext_registry.o: ../can_driver/can_driver_log.h
 g4_ota_app\od_ext_registry.o: ../Drivers/STM32G4xx_HAL_Driver/Inc/stm32g4xx_hal.h
 g4_ota_app\od_ext_registry.o: ../Core/Inc/stm32g4xx_hal_conf.h
